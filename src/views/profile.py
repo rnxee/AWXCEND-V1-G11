@@ -84,7 +84,7 @@ def view(app) -> ft.Control:
         return ui.card(ft.Row([ft.Icon(icon, color=color), ft.Text(text, color=color, expand=True),
                                ft.Icon(ft.Icons.CHEVRON_RIGHT, color=ui.C.dim)]), padding=14, on_click=on_click)
 
-    from views import account, game
+    from views import about, account, game
     links = [link("Shop", ft.Icons.STOREFRONT, lambda e: app.open(game.shop), ui.C.gold),
              link("Collection", ft.Icons.DIAMOND_OUTLINED, lambda e: app.open(game.collection)),
              link("Leaderboard", ft.Icons.LEADERBOARD, lambda e: app.open(social.leaderboard)),
@@ -93,6 +93,7 @@ def view(app) -> ft.Control:
         links.append(link("Admin panel", ft.Icons.ADMIN_PANEL_SETTINGS, lambda e: app.open(admin.view), ui.C.gold))
     links += [link("Report a problem", ft.Icons.BUG_REPORT_OUTLINED, lambda e: account.report_problem(app)),
               link("Account & privacy", ft.Icons.MANAGE_ACCOUNTS_OUTLINED, lambda e: app.open(account.view)),
+              link("About AWXCEND", ft.Icons.INFO_OUTLINE, lambda e: app.open(about.view)),
               link("Sign out", ft.Icons.LOGOUT, lambda e: app.sign_out(), ui.C.danger)]
 
     prs = me.get("strengthPrs") or []
