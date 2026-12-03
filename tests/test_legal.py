@@ -3,8 +3,8 @@ import json
 
 import flet as ft
 import httpx
-
 from fakes import FakeApp, button, fields, walk
+
 from views import auth, legal
 
 NOTICES = {"terms_of_use": {"version": "2026-10-16.v1", "title": "Terms of Use", "body": "t"},

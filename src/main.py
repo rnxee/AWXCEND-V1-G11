@@ -7,6 +7,7 @@ import flet as ft
 import config
 import ui
 from api import Api, ApiError
+from app_logging import setup_logging
 from offline_store import OfflineStore
 from views import auth, food, home, legal, profile, social, train
 
@@ -252,6 +253,10 @@ class App:
 
 
 async def main(page: ft.Page):
+    try:
+        setup_logging()
+    except OSError:  # a read-only data folder must not stop the app; it just runs without a log file
+        pass
     page.title = "AWXCEND"
     page.theme_mode = ft.ThemeMode.DARK
     page.theme = page.dark_theme = ui.theme()
@@ -319,7 +324,7 @@ def selfcheck(out_path: str) -> None:
             landmarker.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=frame), 0)
         import flet_geolocator  # noqa: F401  (GPS for runs and walks: must be inside the package too)
         result = f"ok model={MODEL} geolocator"
-    except Exception as e:  # report anything: this is a diagnostic
+    except Exception as e:  # noqa: BLE001  (report anything: this is a diagnostic, written to the result file)
         result = f"FAILED {type(e).__name__}: {e}"
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(result + "\n")

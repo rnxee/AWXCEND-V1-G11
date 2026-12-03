@@ -1,14 +1,13 @@
 """The Run / Walk screen driven end to end with a fake GPS: consent, permission, live readings, logging."""
 import asyncio
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import flet as ft
 import httpx
-
-import gps
 from fakes import FakeApp, button, walk
+
 from views import run
 
 LAT, LON = 14.5995, 120.9842
@@ -63,7 +62,7 @@ def screen(handler, platform=ft.PagePlatform.WINDOWS):
 
 
 def reading(metres_north: float, seconds: float, accuracy: float = 5.0):
-    t = datetime(2026, 10, 22, 8, 0, tzinfo=timezone.utc) + timedelta(seconds=seconds)
+    t = datetime(2026, 10, 22, 8, 0, tzinfo=UTC) + timedelta(seconds=seconds)
     pos = SimpleNamespace(latitude=LAT + metres_north / M_PER_DEG, longitude=LON, accuracy=accuracy, timestamp=t)
     return SimpleNamespace(position=pos)
 
@@ -94,7 +93,7 @@ def test_a_walk_is_measured_and_logged_with_distance_and_time(monkeypatch):
     app, ctl = screen(server(logged))
     button(ctl, "Start").on_click(None)
     on = stream(app).on_position_change
-    for i in range(0, 21):                     # 200 m north at 1.25 m/s
+    for i in range(21):                     # 200 m north at 1.25 m/s
         on(reading(i * 10, i * 8.0))
     on(reading(5000, 170))                     # a GPS jump: ignored
     on(reading(200, 175, accuracy=90.0))       # a weak reading: ignored

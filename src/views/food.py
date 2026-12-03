@@ -1,10 +1,13 @@
 """Food tab: today's totals, food search (per-100 g nutrition), log a portion, recent meals."""
+import logging
 from datetime import datetime
 
 import flet as ft
 
 import ui
 from api import ApiError
+
+log = logging.getLogger(__name__)
 
 PERIODS = ["Breakfast", "Lunch", "Dinner", "Snack"]
 MACROS = ("calories", "protein", "carbs", "fat", "fiber", "sugar")
@@ -20,7 +23,7 @@ def portion(per_100g: dict, grams: float) -> dict:
 
 def _is_today(iso: str) -> bool:
     try:
-        return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone().date() == datetime.now().date()
+        return datetime.fromisoformat(iso).astimezone().date() == datetime.now().astimezone().date()
     except (ValueError, AttributeError):
         return False
 
@@ -200,7 +203,7 @@ def view(app) -> ft.Control:
         per100 = f.get("nutrition") or {}
         servings = item.get("servings") or []
         grams = ui.number_field("Amount (g)", servings[0]["grams"] if servings else 100, decimals=True, expand=True)
-        period = ui.dropdown("Meal", [(p, p) for p in PERIODS], default_period(datetime.now().hour), expand=True)
+        period = ui.dropdown("Meal", [(p, p) for p in PERIODS], default_period(datetime.now().astimezone().hour), expand=True)
         chosen = {"label": servings[0]["label"] if servings else None}
 
         def summary() -> str:
@@ -263,6 +266,7 @@ def view(app) -> ft.Control:
         try:
             local = app.store.add_meal(body)
         except Exception as ex:
+            log.exception("Saving a meal locally failed")
             app.toast(f"Could not save this meal locally: {ex}", error=True)
             return
         app.sync_pending()

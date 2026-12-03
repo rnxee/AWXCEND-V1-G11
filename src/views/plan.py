@@ -1,6 +1,6 @@
 """Training plan (a short survey, then a month of sessions) and the food budget helper.
 The server makes the plan and works out every price; the app shows them and records your choices."""
-from datetime import date
+from datetime import date, datetime
 
 import flet as ft
 
@@ -83,7 +83,7 @@ def training(app) -> ft.Control:
         ], spacing=10), padding=16)
 
     def days_view(res, plan, *, offline=False, cached_at=None):
-        today = res.get("today") or date.today().isoformat()
+        today = res.get("today") or datetime.now().astimezone().date().isoformat()
         coming = [d for d in plan.get("days", []) if d["day"] >= today][:7]
 
         def set_day(d, status):

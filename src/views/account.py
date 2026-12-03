@@ -4,7 +4,8 @@ import asyncio
 import base64
 import json
 import os
-from datetime import date
+from datetime import datetime
+from pathlib import Path
 
 import flet as ft
 
@@ -130,13 +131,12 @@ def view(app) -> ft.Control:
             return
         raw = json.dumps(data, indent=2, ensure_ascii=False).encode("utf-8")
         path = await app.picker.save_file(dialog_title="Save your AWXCEND data",
-                                          file_name=f"awxcend-my-data-{date.today()}.json", src_bytes=raw)
+                                          file_name=f"awxcend-my-data-{datetime.now().astimezone():%Y-%m-%d}.json", src_bytes=raw)
         if not path:
             return  # cancelled
         try:
             if app.is_desktop:  # on desktop the dialog only picks the place (also when overwriting)
-                with open(path, "wb") as f:
-                    f.write(raw)
+                await asyncio.to_thread(Path(path).write_bytes, raw)
         except OSError as ex:
             app.toast(f"Couldn't save the file: {ex}", error=True)
             return

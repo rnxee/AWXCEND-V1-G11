@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # The packages the tests need, at the versions pinned in requirements.txt. OpenCV and MediaPipe are
+      # left out on purpose: the camera tests skip themselves without them, everything else runs.
+      - run: >-
+          pip install flet==0.86.5 flet-geolocator==0.86.5 flet-charts==0.86.5 httpx==0.28.1
+          pytest==9.0.3 pytest-cov==7.1.0 ruff==0.16.9
+      - name: Lint
+        run: ruff check .
+      - name: Tests with coverage
+        run: python -m pytest -q --cov --cov-report=term-missing
+      - name: Server rule tests
+        run: node --test backend/supabase/functions/_shared/*.test.ts

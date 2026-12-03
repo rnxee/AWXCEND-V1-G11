@@ -3,9 +3,9 @@ import json
 
 import flet as ft
 import httpx
+from fakes import FakeApp, walk
 
 import ui
-from fakes import FakeApp, walk
 from views.auth import forgot, login
 
 LINK = "https://example.supabase.co/auth/v1/verify?token={}&type=recovery&redirect_to=http://localhost:3000"

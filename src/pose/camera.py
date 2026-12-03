@@ -3,19 +3,22 @@
 Runs in its own thread; the UI gets (jpeg_bytes, counter, countdown_left) for every frame.
 """
 import csv
+import logging
 import os
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
 
 import cv2
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
 
 from pose.counters import RepCounter
+
+log = logging.getLogger(__name__)
 
 MODEL = os.path.join(os.path.dirname(__file__), "..", "assets", "pose_landmarker_lite.task")
 BONES = [(11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23), (12, 24), (23, 24),
@@ -160,6 +163,7 @@ class CameraSession:
                     if left <= 0:
                         self._record(elapsed, lms, (time.perf_counter() - work_start) * 1000, skipped)
         except Exception as e:  # model load / camera driver failures: tell the user, don't crash the app
+            log.exception("Camera tracking stopped")
             if not self._stop.is_set():  # after Finish, a half-processed frame's error doesn't matter
                 self.on_error(f"Camera tracking stopped: {e}")
         finally:
@@ -178,7 +182,7 @@ class CameraSession:
             return
         try:
             SESSIONS_DIR.mkdir(exist_ok=True)
-            path = SESSIONS_DIR / f"{self.exercise}-{datetime.now():%Y%m%d-%H%M%S}.csv"
+            path = SESSIONS_DIR / f"{self.exercise}-{datetime.now().astimezone():%Y%m%d-%H%M%S}.csv"
             tmp = path.with_suffix(".partial")  # written in full first: closing the app mid-save
             with tmp.open("w", newline="", encoding="utf-8") as f:  # can't leave an empty .csv
                 w = csv.writer(f)

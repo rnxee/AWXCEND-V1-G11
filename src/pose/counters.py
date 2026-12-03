@@ -7,8 +7,8 @@ ponytail: no extra smoothing - MediaPipe's VIDEO mode already smooths landmarks 
 threshold gap absorbs the rest. Add an EMA on the signal if real webcams prove noisier.
 """
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 VISIBLE = 0.5       # MediaPipe landmark visibility needed to trust a joint
 MIN_REP_S = 0.3     # faster than this is a bounce or a glitch, not a rep

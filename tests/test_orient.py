@@ -3,7 +3,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 pytest.importorskip("cv2")
-from pose.camera import orient  # noqa: E402
+from pose.camera import orient
 
 
 def frame_with_marker():

@@ -1,15 +1,18 @@
 from __future__ import annotations
 
-from copy import deepcopy
-from datetime import datetime, timezone
 import json
-from pathlib import Path
+import logging
 import os
+from collections.abc import Callable
+from copy import deepcopy
+from datetime import UTC, datetime
+from pathlib import Path
 from threading import RLock
 from time import time
-from typing import Any, Callable
+from typing import Any
 from uuid import uuid4
 
+log = logging.getLogger(__name__)
 
 STORE_VERSION = 1
 SYNC_BACKOFF_SECONDS = 5
@@ -18,7 +21,7 @@ CACHE_STALE_SECONDS = 24 * 60 * 60
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _empty_account() -> dict[str, Any]:
@@ -323,12 +326,12 @@ class OfflineStore:
         if not incoming or not current:
             return True
         try:
-            left = datetime.fromisoformat(str(incoming).replace("Z", "+00:00"))
-            right = datetime.fromisoformat(str(current).replace("Z", "+00:00"))
+            left = datetime.fromisoformat(str(incoming))
+            right = datetime.fromisoformat(str(current))
             if left.tzinfo is None:
-                left = left.replace(tzinfo=timezone.utc)
+                left = left.replace(tzinfo=UTC)
             if right.tzinfo is None:
-                right = right.replace(tzinfo=timezone.utc)
+                right = right.replace(tzinfo=UTC)
             return left >= right
         except ValueError:
             return True
@@ -338,10 +341,10 @@ class OfflineStore:
         if not cached_at:
             return True
         try:
-            stamp = datetime.fromisoformat(cached_at.replace("Z", "+00:00"))
+            stamp = datetime.fromisoformat(cached_at)
             if stamp.tzinfo is None:
-                stamp = stamp.replace(tzinfo=timezone.utc)
-            current = datetime.now(timezone.utc).timestamp() if now is None else now
+                stamp = stamp.replace(tzinfo=UTC)
+            current = datetime.now(UTC).timestamp() if now is None else now
             return current - stamp.timestamp() > CACHE_STALE_SECONDS
         except (AttributeError, TypeError, ValueError):
             return True
@@ -455,6 +458,7 @@ class OfflineStore:
             try:
                 response = api.call(fn, "POST", payload)
             except Exception as exc:  # ApiError is kept optional for pure unit tests.
+                log.warning("Offline sync of %s failed", fn, exc_info=True)
                 self._mark_failed(uid, operation["local_id"], operation["request_id"], str(exc), clock)
                 result["failed"] += 1
                 if getattr(api, "user_id", None) != uid:

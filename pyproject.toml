@@ -5,14 +5,15 @@ description = "AWXCEND - gamified fitness tracking (Python + Flet rebuild)"
 requires-python = ">=3.12"
 dependencies = [
     "flet==0.86.5",
-    "httpx>=0.28",
+    "httpx==0.28.1",
     "flet-geolocator==0.86.5", # GPS for runs and walks (pinned with flet: they ship together)
+    "flet-charts==0.86.5",     # summary charts (pinned with flet)
 ]
 
 [project.optional-dependencies]
 # Camera workouts: desktop only. MediaPipe has no Android build, so the APK leaves these out.
 desktop = ["opencv-python>=4.10", "mediapipe>=0.10.35"]
-dev = ["pytest>=8"]
+dev = ["pytest==9.0.3", "pytest-cov==7.1.0", "ruff==0.16.9"]
 
 [tool.flet]
 org = "com.awxcend"
@@ -54,3 +55,12 @@ pythonpath = ["src"]
 
 [tool.flet.flutter.pubspec.dependency_overrides]
 jni = "^1.1.0"
+
+[tool.coverage.run]
+# Coverage of the app's own code (CCCS 106 R10). The camera module needs a webcam, so it's left out.
+source = ["src"]
+omit = ["src/pose/camera.py", "src/views/camera.py"]
+branch = true
+
+[tool.coverage.report]
+skip_empty = true

@@ -1,4 +1,5 @@
 """A saved session replays to exactly what the live counter counted (so fixes can be checked on real data)."""
+import itertools
 import sys
 from pathlib import Path
 
@@ -7,10 +8,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 pytest.importorskip("cv2")  # the recorder lives in the desktop-only camera module
 
-import pose.camera as camera  # noqa: E402
-from replay_session import replay  # noqa: E402
-from test_counters import squat_pose  # noqa: E402
+from replay_session import replay
+from test_counters import squat_pose
 
+from pose import camera
 
 SESSIONS = Path(__file__).parent / "sessions"
 
@@ -29,8 +30,9 @@ def test_real_recorded_sets_count_what_was_actually_done(name, exercise, real_re
 
 
 def test_real_pushup_set_ignores_the_setup_and_splits_fast_reps():
-    from pose.counters import RepCounter
     from replay_session import load
+
+    from pose.counters import RepCounter
     c, rep_times = RepCounter("pushup"), []
     for t, lms, _ in load(SESSIONS / "pushup-10reps.csv"):
         before = c.reps
@@ -39,7 +41,7 @@ def test_real_pushup_set_ignores_the_setup_and_splits_fast_reps():
             rep_times.append(t)
     assert len(rep_times) == 10
     assert rep_times[0] > 19  # lying down at 3 s and pushing up into a plank at 15 s is setup, not a rep
-    assert any(b - a < 1.2 for a, b in zip(rep_times, rep_times[1:], strict=False))  # the quick pair near 29 s counts twice
+    assert any(b - a < 1.2 for a, b in itertools.pairwise(rep_times))  # the quick pair near 29 s counts twice
 
 
 def test_saved_session_replays_to_the_same_count(tmp_path, monkeypatch):

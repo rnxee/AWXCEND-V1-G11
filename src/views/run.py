@@ -2,6 +2,7 @@
 The route itself is never stored or sent: only the total distance and time leave the device.
 Foreground only: the screen is kept awake while a run is active, and leaving the screen ends it."""
 import asyncio
+import logging
 import time
 
 import flet as ft
@@ -10,6 +11,8 @@ import gps
 import ui
 from api import ApiError
 from views import train
+
+log = logging.getLogger(__name__)
 
 try:
     import flet_geolocator as fg
@@ -123,6 +126,7 @@ def view(app) -> ft.Control:
         try:
             page.update()
         except Exception:  # screen already left
+            log.debug("Run screen update after leaving", exc_info=True)
             state["left"] = True
 
     def on_position(e):
@@ -178,7 +182,7 @@ def view(app) -> ft.Control:
         try:
             await services[-1].enable()
         except Exception:  # a screen that may sleep is a nuisance, not a failure
-            pass
+            log.warning("Could not keep the screen awake", exc_info=True)
         state.update(mode="running", mark=time.monotonic(), signal=None)
         refresh()
         page.run_task(tick)
