@@ -1,8 +1,12 @@
 """Train tab: Log Workout form, the XP result dialog, and the way into camera workouts."""
+import logging
+
 import flet as ft
 
 import ui
 from api import ApiError
+
+log = logging.getLogger(__name__)
 
 # Must agree with public.exercises (name + metric_type) or log-workout rejects the save.
 EXERCISES = [
@@ -67,6 +71,7 @@ def log_workout(app, payload: dict, on_done=None) -> None:
         try:
             local = app.store.add_workout({**payload, "workout_source": "manual"})
         except Exception as ex:
+            log.exception("Saving a workout locally failed")
             app.toast(f"Could not save this workout locally: {ex}", error=True)
             if on_done:
                 on_done(False)

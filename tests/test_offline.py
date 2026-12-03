@@ -3,7 +3,6 @@ from pathlib import Path
 
 from offline_store import OfflineStore
 
-
 USER = "user-1"
 
 

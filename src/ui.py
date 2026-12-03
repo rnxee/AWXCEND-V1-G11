@@ -2,7 +2,7 @@
 abyss-black world with two soft auras, blue-glass panels with a glowing edge and corner brackets,
 chamfered buttons, segmented game gauges, Michroma titles. Every screen builds from these widgets."""
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import flet as ft
 
@@ -77,7 +77,7 @@ def glow(color: str, strength: int = 0x55, blur: int = 16) -> list[ft.BoxShadow]
 # ---- the world behind every screen -----------------------------------------------
 def backdrop(content: ft.Control) -> ft.Control:
     """Abyss-black background with a blue aura top-left and a violet aura bottom-right."""
-    fill = dict(left=0, top=0, right=0, bottom=0)
+    fill = {"left": 0, "top": 0, "right": 0, "bottom": 0}
     return ft.Stack([
         ft.Container(bgcolor=C.void, **fill),
         ft.Container(gradient=ft.RadialGradient(center=ft.Alignment(-1.0, -1.1), radius=1.1,
@@ -207,9 +207,9 @@ def xp_bar(progress: float, color: str = C.primary, height: int = 10, segments: 
 
 # ---- inputs -----------------------------------------------------------------
 def _field_style() -> dict:
-    return dict(border_radius=4, border_color=C.border_bright, focused_border_color=C.accent, filled=True,
-                fill_color=fade(C.void_deep, 0xcc), label_style=ft.TextStyle(color=C.dim),
-                cursor_color=C.accent)
+    return {"border_radius": 4, "border_color": C.border_bright, "focused_border_color": C.accent,
+            "filled": True, "fill_color": fade(C.void_deep, 0xcc), "label_style": ft.TextStyle(color=C.dim),
+            "cursor_color": C.accent}
 
 
 def field(lbl: str, **kw) -> ft.TextField:
@@ -348,10 +348,10 @@ def parse_time(iso: str) -> datetime | None:
     """Server timestamp -> aware datetime. A timestamp without a zone is UTC: some columns
     (workout_logs.logged_at, chat_messages.created_at, users.created_at) store UTC without saying so."""
     try:
-        t = datetime.fromisoformat((iso or "").replace("Z", "+00:00"))
+        t = datetime.fromisoformat(iso or "")
     except ValueError:
         return None
-    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    return t if t.tzinfo else t.replace(tzinfo=UTC)
 
 
 def when(iso: str) -> str:

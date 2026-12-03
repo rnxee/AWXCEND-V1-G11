@@ -31,13 +31,13 @@ cmd = ["flet", "pack", "../src/main.py", "--name", "AWXCEND", "--icon", "../src/
        *[f"--pyinstaller-build-args=--exclude-module={m}" for m in EXCLUDE], "-y"]
 
 print("Building (a few minutes)...")
-if subprocess.run(cmd, cwd=WORK, env={**os.environ, "PYTHONUTF8": "1"}).returncode:
+if subprocess.run(cmd, cwd=WORK, env={**os.environ, "PYTHONUTF8": "1"}, check=False).returncode:
     sys.exit("Build failed - see the output above.")
 
 exe = ROOT / "dist" / "windows" / "AWXCEND" / "AWXCEND.exe"
 result = pathlib.Path(tempfile.gettempdir()) / "awxcend_selfcheck.txt"
 result.unlink(missing_ok=True)
-subprocess.run([str(exe), "--selfcheck", str(result)], timeout=180)
+subprocess.run([str(exe), "--selfcheck", str(result)], timeout=180, check=False)  # the result file says how it went
 outcome = result.read_text(encoding="utf-8").strip() if result.exists() else "FAILED: no result written"
 print(f"Self-check: {outcome}")
 if not outcome.startswith("ok"):

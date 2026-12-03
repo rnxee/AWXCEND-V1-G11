@@ -11,8 +11,8 @@ import sys
 from types import SimpleNamespace
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
-from pose.camera import KEY_JOINTS  # noqa: E402
-from pose.counters import RepCounter  # noqa: E402
+from pose.camera import KEY_JOINTS
+from pose.counters import RepCounter
 
 
 def load(path: pathlib.Path):
@@ -38,7 +38,7 @@ def replay(path: pathlib.Path, exercise: str | None = None, verbose: bool = True
         if verbose and (counter.phase != last_phase or counter.reps != before):
             sig = "  -  " if counter.signal is None else f"{counter.signal:5.1f}"
             mark = f"  <== REP {counter.reps}" if counter.reps != before else ""
-            print(f"{t:7.2f}s  signal {sig}  {str(last_phase):>6} -> {str(counter.phase):<6}{mark}")
+            print(f"{t:7.2f}s  signal {sig}  {last_phase!s:>6} -> {counter.phase!s:<6}{mark}")
         last_phase = counter.phase
     if verbose and frames:
         print(f"\n{frames} frames, {frames / max(t, 1e-6):.1f} fps, {counter.reps} reps")

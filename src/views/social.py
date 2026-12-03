@@ -1,12 +1,15 @@
 """Social tab: Gymunnity feed + community chat, friends, direct messages, leaderboard."""
 import base64
+import logging
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import flet as ft
 
 import ui
 from api import ApiError
+
+log = logging.getLogger(__name__)
 
 REPORT_REASONS = [("harassment", "Harassment or bullying"), ("spam", "Spam"), ("impersonation", "Impersonation"),
                   ("inappropriate_content", "Inappropriate content"), ("cheating", "Cheating / faking stats"),
@@ -101,7 +104,7 @@ def report_dialog(app, user_id: str, username: str, message: dict | None = None,
 
 def editable(m: dict, now: datetime | None = None) -> bool:
     t = ui.parse_time(m.get("created_at"))
-    return t is not None and (now or datetime.now(timezone.utc)) - t < EDIT_WINDOW
+    return t is not None and (now or datetime.now(UTC)) - t < EDIT_WINDOW
 
 
 def show_gallery(app, urls: list[str], selected: int = 0) -> None:
@@ -331,6 +334,7 @@ def chat_panel(app, fetch, send, bubble, poll_s: float, hint: str, mine=None, ch
         try:
             app.page.update()
         except Exception:  # screen already left
+            log.debug("Chat update after leaving", exc_info=True)
             stop.set()
 
     def merge(new: list[dict], front: bool = False):

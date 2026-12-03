@@ -11,7 +11,6 @@ from pose.counters import EXERCISES
 from pose.source import parse_source
 from views.train import log_workout
 
-
 CAMERAS = [("0", "Webcam 1"), ("1", "Webcam 2"), ("2", "Webcam 3"), ("phone", "Phone over Wi-Fi")]
 PHONE_HELP = ("Phone over Wi-Fi: install IP Webcam (Android, free). In Video preferences set Video resolution to "
               "640x480 (bigger frames can't cross Wi-Fi fast enough and reps get lost), then tap Start server and "

@@ -1,13 +1,13 @@
 """Routines, the strength board, admin sections by role, and deleting an account."""
-import json
 import asyncio
-from datetime import datetime, timezone
+import json
+from datetime import UTC, datetime
 
 import flet as ft
 import httpx
 import pytest
-
 from fakes import FakeApp, button, fields
+
 from views import account, admin, routines
 from views.social import strength_detail, strength_value
 
@@ -28,7 +28,6 @@ def test_routine_payload():
 
 def test_a_timed_routine_exercise_logs_its_total_time():
     import flet as ft
-
     from fakes import walk
     logged = []
 
@@ -84,10 +83,10 @@ def test_sanctioning_from_a_report_sends_what_the_moderator_chose():
 
 
 def test_which_workouts_can_be_deleted():
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from views.home import deletable
-    now = datetime(2026, 10, 16, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 10, 16, 12, 0, tzinfo=UTC)
     recent = {"id": "w1", "workout_source": "manual", "logged_at": "2026-10-16T02:00:00.123"}  # naive UTC, 10 h ago
     assert deletable(recent, now)
     assert not deletable({**recent, "logged_at": "2026-10-15T11:59:00"}, now)  # just over 24 h
@@ -178,9 +177,9 @@ def test_a_deleted_account_is_signed_out():
 
 
 def test_editing_and_deleting_your_own_workout_and_meal():
+    from fakes import walk
     from flet.controls.base_control import BaseControl
 
-    from fakes import walk
     from views import food
     from views.home import edit_workout
     sent = []
@@ -224,6 +223,7 @@ def test_editing_and_deleting_your_own_workout_and_meal():
 
 def test_outgoing_friend_requests_can_be_cancelled():
     from fakes import walk
+
     from views import social
 
     sent = []
@@ -248,6 +248,7 @@ def test_outgoing_friend_requests_can_be_cancelled():
 def test_new_post_appends_multiple_photo_picks_and_sends_all_images(monkeypatch):
     from fakes import walk
     from flet.controls.base_control import BaseControl
+
     from views import social
 
     sent = []
@@ -281,6 +282,7 @@ def test_new_post_appends_multiple_photo_picks_and_sends_all_images(monkeypatch)
 
 def test_community_gallery_wraps_photos_without_forcing_cover_crops():
     from fakes import walk
+
     from views import social
 
     app = FakeApp(lambda req: httpx.Response(200, json={}), profile={"username": "ash"})
@@ -291,8 +293,8 @@ def test_community_gallery_wraps_photos_without_forcing_cover_crops():
 
 
 def test_editing_a_post_keeps_the_post_id_and_selected_images():
-    from fakes import walk
     from flet.controls.base_control import BaseControl
+
     from views import social
 
     sent = []
@@ -316,8 +318,8 @@ def test_editing_a_post_keeps_the_post_id_and_selected_images():
 
 
 def test_own_comment_can_be_edited_without_changing_its_thread_identity():
-    from fakes import walk
     from flet.controls.base_control import BaseControl
+
     from views import social
 
     sent = []
@@ -389,11 +391,11 @@ def chat_with(messages: list[dict]):
 
 def test_you_can_edit_and_delete_your_own_chat_messages_but_not_others():
     import flet as ft_
-    now = datetime.now(timezone.utc).replace(tzinfo=None).isoformat()
+    now = datetime.now(UTC).replace(tzinfo=None).isoformat()
     msgs = [{"id": "m1", "user_id": "you", "message": "hi", "created_at": now},
             {"id": "m2", "user_id": "me", "message": "my old text", "created_at": now},
             {"id": "m3", "user_id": "me", "message": "gone soon", "created_at": now}]
-    app, lv, server, calls = chat_with(msgs)
+    app, lv, _server, calls = chat_with(msgs)
     assert [type(c) for c in lv.controls] == [ft_.Text, ft_.GestureDetector, ft_.GestureDetector]  # only mine tap
 
     lv.controls[1].on_tap(None)
@@ -410,7 +412,7 @@ def test_you_can_edit_and_delete_your_own_chat_messages_but_not_others():
 
 def test_the_edit_button_is_only_offered_for_15_minutes():
     from views.social import editable
-    now = datetime(2026, 10, 16, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 10, 16, 12, 0, tzinfo=UTC)
     assert editable({"created_at": "2026-10-16T11:50:00"}, now)          # naive UTC (chat)
     assert editable({"created_at": "2026-10-16T11:50:00+00:00"}, now)    # with a zone (DMs)
     assert not editable({"created_at": "2026-10-16T11:40:00"}, now)

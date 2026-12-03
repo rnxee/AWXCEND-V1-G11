@@ -1,5 +1,5 @@
 """Dashboard: level + rank hero, stats, quick actions, recent workouts."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import flet as ft
 
@@ -45,7 +45,7 @@ def deletable(w: dict, now: datetime | None = None) -> bool:
     if w.get("workout_source") != "manual" or not w.get("id"):
         return False
     t = ui.parse_time(w.get("logged_at"))
-    return t is not None and (now or datetime.now(timezone.utc)) - t < timedelta(hours=24)
+    return t is not None and (now or datetime.now(UTC)) - t < timedelta(hours=24)
 
 
 def confirm_delete_workout(app, w: dict, after) -> None:
@@ -120,7 +120,7 @@ def view(app) -> ft.Control:
     me, p = app.me, app.me["profile"]
     lvl = me.get("levelInfo") or {}
     need = lvl.get("xpForNextLevel") or 1
-    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    week_ago = datetime.now(UTC) - timedelta(days=7)
     this_week = sum(1 for w in me.get("workouts", [])
                     if (w.get("logged_at") or "") >= week_ago.isoformat()[:19])
 
@@ -159,7 +159,11 @@ def view(app) -> ft.Control:
                        padding=10, on_click=on_click, col={"xs": 4, "md": 2.4}, height=104,
                        alignment=ft.Alignment.CENTER, accent=color)
 
-    from views import coach, social, train  # local: avoids import cycles between screens
+    from views import (  # local: avoids import cycles between screens
+        coach,
+        social,
+        train,
+    )
     actions = ft.ResponsiveRow([
         action("Log workout", ft.Icons.EDIT_NOTE, ui.C.primary, lambda e: app.go("train")),
         action("Camera", ft.Icons.CAMERA_ALT_OUTLINED, ui.C.camera, lambda e: train.open_camera(app)),

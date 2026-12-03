@@ -11,7 +11,7 @@ import pytest
 
 cv2 = pytest.importorskip("cv2")
 np = pytest.importorskip("numpy")
-from pose.camera import CameraSession  # noqa: E402
+from pose.camera import CameraSession
 
 FPS = 30
 
@@ -27,7 +27,7 @@ def _stream_server(state, run):
                 img = np.zeros((480, 640, 3), np.uint8)
                 for bit in range(12):  # the frame number, as 12 black/white squares
                     img[0:40, bit * 40:(bit + 1) * 40] = 255 if (i >> bit) & 1 else 0
-                ok, jpg = cv2.imencode(".jpg", img)
+                _ok, jpg = cv2.imencode(".jpg", img)
                 try:
                     self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(jpg))
                     self.wfile.write(jpg.tobytes() + b"\r\n")

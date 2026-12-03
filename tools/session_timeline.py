@@ -12,8 +12,9 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
-from pose.counters import EXERCISES, RepCounter  # noqa: E402
-from replay_session import load  # noqa: E402
+from replay_session import load
+
+from pose.counters import EXERCISES, RepCounter
 
 
 def timeline(path: pathlib.Path, exercise: str | None = None) -> str:

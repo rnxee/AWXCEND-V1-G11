@@ -2,9 +2,9 @@
 import json
 
 import httpx
+from fakes import FakeApp, button, fields, walk
 from flet.controls.base_control import BaseControl
 
-from fakes import FakeApp, button, fields, walk
 from views import game, plan
 
 MISSION = {"id": "m1", "name": "Rust Gate", "boss_name": "Rust Gremlin", "boss_lore": "",
