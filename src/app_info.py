@@ -4,7 +4,7 @@ VERSION must match `version` in pyproject.toml and the release tag (vX.Y.Z); a t
 """
 
 APP_NAME = "AWXCEND"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 TEAM_NAME = "Batag"
 DESCRIPTION = "A gamified fitness tracker: log workouts and meals, earn XP, climb ranks and train with friends."
 REPO_URL = "https://github.com/rnxee/AWXCEND-V1-G11"
@@ -15,5 +15,5 @@ LICENSE = "MIT"
 TEAM = [
     ("Gelorenz D. Sta. Ana", "Leader, UI", "Meals and food search (API option), About view"),
     ("Renz Angelo S. Priela", "Backend", "Workouts, social, offline sync, Supabase"),
-    ("", "Documentation and testing", "Summary view, documentation"),  # TODO: add the member's name
+    ("[Add third member name]", "Documentation and testing", "Summary view, documentation"),
 ]

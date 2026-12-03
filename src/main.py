@@ -8,7 +8,9 @@ import config
 import ui
 from api import Api, ApiError
 from app_logging import setup_logging
+from data.workout_repository import WorkoutRepository
 from offline_store import OfflineStore
+from viewmodels.workout_viewmodel import WorkoutViewModel
 from views import auth, food, home, legal, profile, social, train
 
 TABS = [
@@ -28,6 +30,10 @@ class App:
         self.prefs = prefs
         self.api = Api(config.SUPABASE_URL, config.SUPABASE_KEY, on_session=self._on_session)
         self.store = OfflineStore(persist=self._persist_offline)
+        self.workout_vm = WorkoutViewModel(
+            WorkoutRepository(self.api, self.store, sync=self.sync_pending, refresh=self.load_me),
+            exercises=dict(train.EXERCISES), timed=train.TIMED,
+        )
         self.me: dict | None = None      # the /profile payload
         self.tab = "home"
         self.stack: list[ft.Control] = []  # sub-screens opened over the current tab
@@ -79,7 +85,8 @@ class App:
         self.store.restore(raw or "{}")
 
     def offline_me(self) -> dict:
-        return {"profile": {"username": "Offline"}, "workouts": self.store.list_workouts(),
+        self.workout_vm.load(self.store.list_workouts())
+        return {"profile": {"username": "Offline"}, "workouts": self.workout_vm.state.logs,
                 "levelInfo": {}, "restrictions": [], "pending_sync": self.store.queue_size()}
 
     def sync_pending(self, *, force: bool = False) -> dict[str, int]:
@@ -109,8 +116,9 @@ class App:
 
     def load_me(self) -> dict:
         self.me = self.api.call("profile")
-        self.me["workouts"] = self.store.merge_workouts(self.me.get("workouts", []))
-        self.me["pending_sync"] = self.store.queue_size()
+        self.workout_vm.load(self.me.get("workouts", []))
+        self.me["workouts"] = self.workout_vm.state.logs
+        self.me["pending_sync"] = self.workout_vm.state.pending_count
         return self.me
 
     def sign_out(self) -> None:
@@ -264,7 +272,7 @@ async def main(page: ft.Page):
     page.bgcolor = ui.C.void
     page.padding = 0
     try:
-        page.window.min_width, page.window.min_height = 380, 640
+        page.window.min_width, page.window.min_height = 360, 640
         page.window.width, page.window.height = 1100, 780
     except AttributeError:
         pass  # mobile: no window

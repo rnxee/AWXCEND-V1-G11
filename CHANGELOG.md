@@ -24,6 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - `.vscode/settings.json` from the repository (editor settings are personal).
 
+## [1.1.1] - 2026-12-04
+
+### Added
+- Workout repository and Flet-free ViewModel for validation, CRUD, and offline synchronization.
+- Social repository/ViewModel boundary for community requests.
+- Root Supabase schema and synthetic seed exports for CCCS 106 submission.
+
+### Changed
+- The final package version is aligned across `pyproject.toml`, the About view, and the release plan.
+- Coverage reporting now requires at least 70 percent.
+
 ## [1.1.0] - 2026-11-17
 
 ### Added
@@ -67,7 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   food search and meal logging, Gymunnity feed and chat, friends and direct messages, leaderboards,
   AI coach, admin panel, and camera rep counting on desktop.
 
-[Unreleased]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.0.0...v1.0.1

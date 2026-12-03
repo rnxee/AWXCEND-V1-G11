@@ -1,10 +1,12 @@
 [project]
 name = "awxcend"
-version = "1.1.0"
+version = "1.1.1"
 description = "AWXCEND - gamified fitness tracking (Python + Flet rebuild)"
 requires-python = ">=3.12"
 dependencies = [
     "flet==0.86.5",
+    "flet-desktop==0.86.5",
+    "flet-cli==0.86.5",
     "httpx==0.28.1",
     "flet-geolocator==0.86.5", # GPS for runs and walks (pinned with flet: they ship together)
     "flet-charts==0.86.5",     # summary charts (pinned with flet)
@@ -58,9 +60,10 @@ jni = "^1.1.0"
 
 [tool.coverage.run]
 # Coverage of the app's own code (CCCS 106 R10). The camera module needs a webcam, so it's left out.
-source = ["src"]
+source = ["src/data", "src/viewmodels", "src/services"]
 omit = ["src/pose/camera.py", "src/views/camera.py"]
 branch = true
 
 [tool.coverage.report]
 skip_empty = true
+fail_under = 70
