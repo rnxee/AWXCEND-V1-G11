@@ -1,0 +1,40 @@
+id,type,statement,priority,verification,test_cases,status
+FR-01,Functional,"When a person signs up, the system shall create the account only if the person states an age of 18 or over and accepts the current Terms of Use and Privacy Policy versions.",Must,Test,TC-01;TC-02,Implemented
+FR-02,Functional,"When a signed-in player's access token is refused with HTTP 401, the client shall refresh the session once and repeat the request; if the refresh fails, the client shall sign the player out.",Must,Test,TC-03;TC-04,Implemented
+FR-03,Functional,"The system shall let a player reset a forgotten password by pasting the emailed recovery link or code, and shall say when the link has expired.",Must,Test,TC-05;TC-06,Implemented
+FR-04,Functional,"If a banned player signs in or refreshes a session, the client shall sign the player out and show the ban reason.",Must,Test,TC-07,Implemented
+FR-05,Functional,"The system shall let a player log a workout for any of the 35 listed exercises as sets x reps x weight (sets 1-20, reps 1-300) or as a duration (1-21600 s) for timed exercises.",Must,Test;Demonstration,TC-08;TC-09;MTC-06,Implemented
+FR-06,Functional,"The system shall let a player edit or delete a hand-logged workout of their own within 24 hours of logging it, reversing its XP, rank and strength record in one transaction.",Should,Test,TC-11;TC-12,Implemented
+FR-07,Functional,"While the device is offline, the client shall save workouts and meals on the device and shall upload them once, without duplicates, when a connection returns.",Must,Test,TC-13;TC-14;TC-15,Implemented
+FR-08,Functional,"When a player searches foods with at least 2 characters, the client shall show matching foods; if the search fails, it shall show saved results for that query with their age, or explain that none are saved.",Must,Test,TC-16;TC-17;TC-18,Implemented
+FR-09,Functional,"The system shall let a player log a meal portion of 1 to 5000 grams with a meal period, and shall reject any other amount with a message before contacting the server.",Must,Test,TC-19;TC-20,Implemented
+FR-10,Functional,"The Food screen shall show today's calorie, protein, carbohydrate and fat totals computed from today's meal logs only.",Should,Test,TC-21,Implemented
+FR-11,Functional,"The system shall let a player change the amount or meal period of a meal, or delete it, on the server or on the device for meals not yet synced.",Should,Test,TC-22;TC-23,Implemented
+FR-12,Functional,"When the camera is on, the desktop client shall count push-ups, squats, lunges and bicep curls, counting only full-range reps and skipping frames with bad form or no visible person.",Should,Test,TC-24;TC-25;TC-26,Implemented
+FR-13,Functional,"When a player tracks a run or walk, the client shall measure distance from GPS fixes with 30 m accuracy or better, ignore jumps and drift, and log one workout only when the distance is at least 100 m.",Should,Test,TC-27;TC-28;TC-29,Implemented
+FR-14,Functional,"Before a player's first GPS run, the client shall show the GPS notice and shall not start tracking until the notice is accepted and location permission is granted.",Must,Test,TC-30;TC-31,Implemented
+FR-15,Functional,"The system shall let a player send community chat messages of up to 500 characters and 100 words, and edit their own messages for 15 minutes or delete them at any time.",Should,Test,TC-32;TC-33,Implemented
+FR-16,Functional,"The system shall let a player create a community post with up to 10 photos and edit their own posts and comments without changing their identity.",Could,Test,TC-34;TC-35,Implemented
+FR-17,Functional,"The system shall let a player send, cancel, accept or decline friend requests.",Could,Test,TC-36,Implemented
+FR-18,Functional,"The system shall let a player report another user or a bug, attaching files of known types only.",Should,Test,TC-37,Implemented
+FR-19,Functional,"The system shall let a moderator ban an account or restrict posting, chat, DMs, friend requests or reporting, for a set time or permanently, and every Edge Function shall refuse a banned player except for data rights functions.",Must,Test,TC-38;TC-39;TC-40,Implemented
+FR-20,Functional,"The client shall show admin sections only as the server's permissions for that role allow.",Must,Test,TC-41,Implemented
+FR-21,Functional,"When a newer version of a legal document is published, the client shall ask the player to accept it; declining shall sign the player out.",Must,Test,TC-42;TC-43,Implemented
+FR-22,Functional,"The system shall let a player download their data and delete their account; after deletion the client shall sign the player out.",Must,Test,TC-44,Implemented
+FR-23,Functional,"The system shall let a player play missions with manual sets and buy shop items, sending a new request id with each purchase.",Could,Test,TC-45;TC-46,Implemented
+FR-24,Functional,"The system shall show relative strength board lines for players who joined the board.",Could,Test,TC-47,Implemented
+FR-25,Functional,"The About screen shall show the app name, the release version (equal to the packaged version), the team and a bug-report link.",Must,Test,TC-48,Implemented
+FR-26,Functional,"After the player accepts the AI notice, the AI coach shall give advice based on the player's recent training and meals.",Could,Demonstration,MTC-01,Implemented
+NFR-01,Performance,"A food search shall time out after 10 s (5 s to connect) and the client shall then show a plain message instead of waiting.",Must,Test,TC-49,Implemented
+NFR-02,Performance,"A slow backend call shall stop at its own time limit and tell the player so.",Should,Test,TC-50,Implemented
+NFR-03,Performance,"The camera pipeline shall always process the newest frame, dropping older ones when processing is slow.",Should,Test,TC-51,Implemented
+NFR-04,Usability,"Server and network failures shall reach the player as readable messages, never as raw errors or stack traces.",Must,Test,TC-52;TC-53,Implemented
+NFR-05,Usability,"The system back button shall close a sub-screen first, return any tab to Home next, and exit only from Home; text fields shall accept typing on Android and desktop.",Must,Test,TC-54;TC-55,Implemented
+NFR-06,Usability,"Every screen shall be usable at a 360 px wide phone layout with text contrast meeting WCAG 2.1 AA (4.5:1).",Should,Inspection,MTC-02,Partially verified
+NFR-07,Security,"Every Edge Function shall check the signed-in user, apply per-user rate limits (e.g. chat 30 per 60 s, posts 10 per hour, workouts 40 per 5 min) and validate input on the server.",Must,Test;Inspection,TC-10;TC-56;MTC-03,Implemented
+NFR-08,Security,"The client log file shall record failures by URL path only and shall never contain access tokens or passwords.",Must,Test,TC-57,Implemented
+NFR-09,Security,"Local database queries shall use parameter placeholders, never string-built SQL.",Must,Test,TC-58,Implemented
+NFR-10,Security,"The client shall contain only the publishable Supabase key; private tables and database functions shall be closed to direct API access.",Must,Inspection,MTC-04,Implemented
+NFR-11,Reliability,"Damaged local storage or a damaged cache row shall be ignored and the app shall start with empty local data instead of crashing.",Must,Test,TC-59;TC-60,Implemented
+NFR-12,Privacy,"For GPS runs, only the total distance and time shall be stored; the route shall never leave the device. Camera video shall never leave the device.",Must,Inspection;Test,TC-28;MTC-05,Implemented
+NFR-13,Maintainability,"The client shall pass ruff lint, the automated test suite and the MVVM layer check with 0 violations on every push.",Must,Test,TC-61,Implemented

@@ -6,13 +6,10 @@ rules (validation, totals, the API fallback to the cache) live in viewmodels/mea
 import flet as ft
 
 import ui
-from data.food_cache import FoodCache
-from data.meal_repository import MealRepository
-from data.paths import data_dir
-from services.food_api import FoodApiClient
 from viewmodels.meal_viewmodel import (
     PERIODS,
     MealViewModel,
+    create_meal_viewmodel,
     meal_details,
     portion,
     validate_grams,
@@ -20,9 +17,8 @@ from viewmodels.meal_viewmodel import (
 
 
 def make_viewmodel(app) -> MealViewModel:
-    """Wire the ViewModel to the app's backend client, offline store and the local food cache."""
-    repo = MealRepository(app.api, getattr(app, "store", None), getattr(app, "sync_pending", None))
-    return MealViewModel(repo, FoodApiClient.for_api(app.api), lambda: FoodCache(data_dir() / "food_cache.db"))
+    """The Food screen's ViewModel, wired by the ViewModel layer."""
+    return create_meal_viewmodel(app)
 
 
 def view(app, vm: MealViewModel | None = None) -> ft.Control:
