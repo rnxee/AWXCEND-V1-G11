@@ -1,0 +1,18 @@
+Layer check: views -> viewmodels -> data/services
+  DEBT      src/views/account.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/admin.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/auth.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/camera.py: imports pose (legacy screen, not yet MVVM)
+  DEBT      src/views/coach.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/game.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/home.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/legal.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/plan.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/profile.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/routines.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/run.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/run.py: imports gps (legacy screen, not yet MVVM)
+  DEBT      src/views/sanctions.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/social.py: imports api (legacy screen, not yet MVVM)
+  DEBT      src/views/train.py: imports api (legacy screen, not yet MVVM)
+0 violation(s), 16 legacy import(s) recorded as technical debt

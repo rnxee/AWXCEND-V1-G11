@@ -1,0 +1,44 @@
+........................................................................ [ 36%]
+........................................................................ [ 73%]
+.....................................................                    [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.3-final-0 _______________
+
+Name                               Stmts   Miss Branch BrPart  Cover
+--------------------------------------------------------------------
+src\api.py                           145     16     42      5    88%
+src\app_info.py                        8      0      0      0   100%
+src\app_logging.py                    15      0      2      0   100%
+src\config.py                          2      0      0      0   100%
+src\data\food_cache.py                29      0      2      0   100%
+src\data\meal_repository.py           55      3     18      4    90%
+src\data\paths.py                     15      5      6      1    52%
+src\gps.py                            33      0     10      0   100%
+src\main.py                          224    147     44      7    35%
+src\offline_store.py                 382    109    116     27    66%
+src\pose\counters.py                 165      3     58      3    97%
+src\pose\source.py                    18      0      8      0   100%
+src\services\food_api.py              51      4     12      1    92%
+src\ui.py                            160     29     14      1    80%
+src\viewmodels\meal_viewmodel.py     146     10     26      3    91%
+src\views\about.py                     6      0      0      0   100%
+src\views\account.py                 162     81     20      2    46%
+src\views\admin.py                   129    114      6      0    11%
+src\views\auth.py                    182     39     40     15    76%
+src\views\coach.py                    60     60      8      0     0%
+src\views\food.py                    120     56     18      5    50%
+src\views\game.py                    174     85     24      6    51%
+src\views\home.py                    122     63     26      2    48%
+src\views\legal.py                    66     30     10      1    54%
+src\views\plan.py                    109     91     16      0    16%
+src\views\profile.py                  86     74     10      0    12%
+src\views\routines.py                148     92     36      6    39%
+src\views\run.py                     181     26     36      4    85%
+src\views\sanctions.py               108     59     14      2    48%
+src\views\social.py                  636    349    122     21    42%
+src\views\train.py                   129     98     38      6    22%
+--------------------------------------------------------------------
+TOTAL                               3866   1643    782    122    56%
+
+5 empty files skipped.
+197 passed in 22.42s
