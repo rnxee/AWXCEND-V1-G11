@@ -1,18 +1,23 @@
-# AWXCEND Python 3.12+ dependencies
+# AWXCEND: every package needed to run, test and build the app, pinned to the versions it was
+# built and tested with (same as pyproject.toml). Python 3.12 or newer.
 
 # Application runtime
 flet==0.86.5
+flet-desktop==0.86.5
+flet-cli==0.86.5
 flet-geolocator==0.86.5
-httpx>=0.28
+flet-charts==0.86.5
+httpx==0.28.1
 
-# Desktop camera and image processing
-# These are not available in the Android build; the camera screen is excluded there.
-opencv-python>=4.10
-mediapipe>=0.10.35
-numpy>=1.26
+# Desktop camera workouts (left out of the Android build; the camera screen is excluded there)
+opencv-python==5.0.0.93
+mediapipe==0.10.35
+numpy==2.4.2
 
-# Tests
-pytest>=8
+# Tests and code quality
+pytest==9.0.3
+pytest-cov==7.1.0
+ruff==0.16.9
 
 # Windows packaging (tools/build_windows.py)
-pyinstaller>=6
+pyinstaller==6.22.3

@@ -54,7 +54,7 @@ Desktop.ini
 *.swo
 *~
 # Allow VS Code workspace settings, but ignore personal workspace state
-.vscode/*
+.vscode/
 #!.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
@@ -68,3 +68,6 @@ storage/
 *.log
 *.local
 .vscode/settings.json
+.coverage
+coverage.xml
+htmlcov/
