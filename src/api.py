@@ -3,12 +3,16 @@
 Every function call carries `Authorization: Bearer <access token>`. An expired token gets
 one refresh-and-retry; if the refresh fails too, the session is cleared (signed out).
 """
+import logging
 import re
 import threading
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 from urllib.parse import unquote
 
 import httpx
+
+log = logging.getLogger(__name__)
 
 Session = dict[str, Any]
 
@@ -32,6 +36,12 @@ class ApiError(Exception):
 
 
 def _error_from(res: httpx.Response) -> ApiError:
+    if res.status_code >= 500:  # a server or database failure: worth a line in the log file
+        try:
+            path = res.request.url.path
+        except RuntimeError:  # a response built without a request (tests)
+            path = "?"
+        log.error("Server error %s on %s", res.status_code, path)
     try:
         body = res.json()
     except ValueError:
@@ -90,8 +100,10 @@ class Api:
         try:
             return self.http.request(method, url, **kw)
         except httpx.TimeoutException as e:
+            log.warning("Timed out: %s %s", method, httpx.URL(url).path)  # the path only: no tokens or query
             raise ApiError("The server took too long to answer. Try again in a moment.") from e
         except httpx.HTTPError as e:
+            log.warning("Network error: %s %s (%s)", method, httpx.URL(url).path, type(e).__name__)
             raise ApiError("Can't reach the server. Check your connection and try again.") from e
 
     def _auth(self, path: str, body: dict | None = None, method: str = "POST",
