@@ -15,6 +15,14 @@ The manuscript follows `CS3110_Capstone_Manuscript_Template.docx`. Each template
 | References | [../references.md](../references.md) |
 | Evidence (tool output) | [../evidence/](../evidence/) |
 
+## Build the Word manuscript
+
+```powershell
+py tools/build_manuscript.py "..\CS3110_Capstone_Manuscript_Template.docx"
+```
+
+This writes `docs/manuscript/AWXCEND_CS3110_Manuscript.docx`. Open it in Word, right-click the table of contents and choose **Update Field**. If a diagram changes, re-render its PNG into `docs/manuscript/figures/` with mermaid-cli (`npx -p @mermaid-js/mermaid-cli mmdc -i in.mmd -o diagrams_<n>.png -s 2 -b white`).
+
 ## Regenerate the evidence
 
 Run these from the project root:

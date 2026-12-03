@@ -1,6 +1,6 @@
 # AWXCEND — Diagrams (Mermaid sources)
 
-GitHub renders these directly. For the Word manuscript, paste each block into https://mermaid.live, export a PNG, and insert it with the caption shown.
+GitHub renders these directly. The manuscript's figures are rendered from these sources with mermaid-cli into `docs/manuscript/figures/` (named `diagrams_<n>.png` in order of appearance).
 
 ## C4 Level 1 — System context
 

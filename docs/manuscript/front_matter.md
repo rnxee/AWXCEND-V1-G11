@@ -6,16 +6,14 @@
 
 | | |
 |---|---|
-| Course | CS 3110 — Software Engineering (Capstone) |
+| Course | CS 3110: Software Engineering 1 — Final Project: SE1 Capstone Project |
 | Team | Apollo |
 | Members | Gelorenz D. Sta. Ana · Renz Angelo S. Priela · **[TEAM INPUT: other members]** |
-| Instructor | **[TEAM INPUT]** |
+| Instructor | Tiffany Lyn O. Pandes, MSc. |
 | Date | December 2026 |
 | Repository | https://github.com/rnxee/AWXCEND-V1-G11 |
 
 ## Abstract
-
-*About 230 words. Adjust it if the final numbers change.*
 
 Many beginners stop training because progress is hard to see. Fitness apps also tend to lose logged data when the gym's mobile signal drops. AWXCEND addresses both problems. It is a fitness and nutrition app for Android and Windows that works like a role-playing game: players log workouts and meals and earn experience, ranks and in-game gold for them. The app also provides a moderated community, GPS run tracking, and camera-based rep counting that runs on the device.
 

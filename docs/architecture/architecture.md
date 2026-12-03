@@ -44,7 +44,7 @@ ADRs use the Nygard (2011) format: context, decision, consequences. They are kep
 
 ## 3 Diagrams
 
-All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md). GitHub renders them directly. For the Word manuscript, export each one to PNG (mermaid.live → Export PNG) and insert it with a figure caption.
+All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub renders directly. The figures in the Word manuscript are rendered from the same sources with mermaid-cli (`docs/manuscript/figures/`), so the two never disagree.
 
 | Diagram | Purpose | Requirement(s) |
 |---|---|---|
