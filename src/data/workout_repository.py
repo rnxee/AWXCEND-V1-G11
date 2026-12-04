@@ -11,6 +11,9 @@ from typing import Any
 
 from api import ApiError
 
+# The error callers of the data layer catch, so ViewModels never import the backend client.
+RepositoryError = ApiError
+
 
 @dataclass
 class WorkoutList:
