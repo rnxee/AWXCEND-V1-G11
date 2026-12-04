@@ -15,5 +15,5 @@ LICENSE = "MIT"
 TEAM = [
     ("Gelorenz D. Sta. Ana", "Leader, UI", "Meals and food search (API option), About view"),
     ("Renz Angelo S. Priela", "Backend", "Workouts, social, offline sync, Supabase"),
-    ("", "Documentation and testing", "Summary view, documentation"),  # TODO: add the member's name
+    ("Jay Marion B. Ubante", "Documentation and testing", "Summary view, documentation"),
 ]
