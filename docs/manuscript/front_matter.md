@@ -46,23 +46,16 @@ In Word, generate the table of contents from the headings: References → Table 
 
 ## AI Use Disclosure
 
-The course allows AI tools if their use is disclosed. Every member must be able to explain the work submitted. The table below records each use.
+The course allows AI tools if their use is disclosed, and every member must be able to explain the submitted work. Each use is listed below.
 
-| Tool | Task | How the output was checked |
+| Tool | What it was used for | How the team checked it |
 |---|---|---|
-| Claude (Anthropic), AI coding assistant | Drafted the wording of Parts I–IV from the project's code, migrations, tests and git history; drafted the Mermaid diagram sources | Every number (limits, rate limits, counts, coverage, dates) was checked against the source files and tool output in `docs/evidence/`; claims the code does not support were removed. **[TEAM INPUT: who reviewed which part, and when]** |
-| Claude (Anthropic) | Wrote `tools/check_layers.py` and `tools/trace_check.py`, and the MVVM refactor of the meals feature | Code reviewed in pull requests; ruff, the 197 tests and both checks run in CI |
-| Claude (Anthropic), research mode | Found and checked the publication details of the cited standards (ISO/IEC/IEEE 29148, ISO/IEC 25010, OWASP Top 10:2025, WCAG 2.1, EARS, NPC Circular 16-03) | Checked against the publishers' pages; see the † marks in the References |
-| **[TEAM INPUT: any other tool, e.g. Copilot or ChatGPT, used by any member]** | | |
+| Claude (Anthropic), AI coding assistant | Wrote a reference draft of Parts I to IV and the diagram sources from the project's code, database migrations, tests and git history. The team used this draft as a study guide to understand the SRS, architecture, testing and project management sections, then rewrote the manuscript in its own words. | Each member compared the draft with the code and the tool output in `docs/evidence/` before rewriting their sections. **[TEAM INPUT: who rewrote and reviewed which part, and when]** |
+| Claude (Anthropic) | Wrote `tools/check_layers.py`, `tools/trace_check.py` and the MVVM refactor of the meals feature | Reviewed in pull requests. Ruff, the 197 tests and both checks run in CI on every push |
+| Claude (Anthropic), research mode | Looked up the publication details of the cited standards (ISO/IEC/IEEE 29148, ISO/IEC 25010, OWASP Top 10:2025, WCAG 2.1, EARS, NPC Circular 16-03) | Checked against the publishers' pages; these entries are marked † in the References |
+| **[TEAM INPUT: any other AI tool a member used, e.g. Copilot or ChatGPT]** | | |
 
-**Not done with AI:**
-- the elicitation interviews and survey;
-- the manual system tests;
-- user acceptance testing;
-- the estimates;
-- the team's reflections in "Impact, Ethics, and Learning" §6.
-
-These must be the team's own work.
+The team did the following without AI: the elicitation interviews and survey, the manual system tests, user acceptance testing, the estimates, and the reflections in "Impact, Ethics, and Learning" §6.
 
 ## Acknowledgments
 
