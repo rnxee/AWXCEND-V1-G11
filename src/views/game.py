@@ -12,6 +12,7 @@ GRADE_COLOR = {"S": ui.C.gold, "A": ui.C.food, "B": ui.C.primary_bright, "C": ui
 
 
 def target_text(o: dict) -> str:
+    """A mission target as text, for example 'Push-up · 20 reps'."""
     name = NAMES.get(o.get("exercise"), o.get("exercise", ""))
     unit = " s" if o.get("metric_type") == "duration" else " reps"
     return f"{name} · {int(o.get('target_value') or 0)}{unit}"
@@ -19,6 +20,7 @@ def target_text(o: dict) -> str:
 
 # ---- missions ---------------------------------------------------------------------------
 def missions(app) -> ft.Control:
+    """The Missions screen."""
     box = ft.Column([ui.loading()], spacing=12)
 
     def load():
@@ -175,6 +177,7 @@ def fight(app, mission: dict, attempt: dict | None = None) -> ft.Control:
 
 # ---- shop + collection ------------------------------------------------------------------
 def shop(app) -> ft.Control:
+    """The Shop screen, where gold buys potions and streak restores."""
     box = ft.Column([ui.loading()], spacing=10)
 
     def load():
@@ -219,6 +222,7 @@ def shop(app) -> ft.Control:
 
 
 def collection(app) -> ft.Control:
+    """The Collection screen."""
     box = ft.Column([ui.loading()], spacing=10)
 
     def load():

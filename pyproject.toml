@@ -64,3 +64,12 @@ branch = true
 
 [tool.coverage.report]
 skip_empty = true
+
+[tool.ruff.lint]
+# Ruff's defaults plus docstrings on every public class, method and function in the app (CCCS 106 R15).
+extend-select = ["D101", "D102", "D103"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"tools/**" = ["D"]
+"backend/**" = ["D"]

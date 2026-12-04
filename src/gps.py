@@ -27,6 +27,7 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 class Track:
+    """Running distance of a GPS walk or run, ignoring jumps and weak fixes."""
     def __init__(self):
         self.distance_m = 0.0
         self.last: tuple[float, float, float] | None = None  # lat, lon, seconds of the last counted point

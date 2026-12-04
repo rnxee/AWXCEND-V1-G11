@@ -12,6 +12,7 @@ MUST_ACCEPT = ("terms_of_use", "privacy_notice")
 
 
 def show(app, notices: dict, key: str) -> None:
+    """Show one legal document (Terms, Privacy or Cookie Policy) in a dialog."""
     doc = notices.get(key)
     if not doc:
         app.toast("Couldn't load this document. Check your connection.", error=True)
@@ -81,6 +82,7 @@ def check_current(app) -> None:
 
 
 def view(app) -> ft.Control:
+    """The legal documents screen."""
     box = ft.Column([ui.loading()], spacing=10)
 
     def load():

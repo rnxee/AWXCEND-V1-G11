@@ -92,6 +92,7 @@ class StandingReference:
         self.up = self.s0 = self.leg = None
 
     def learn(self, lms) -> None:
+        """Update the learned standing posture from one frame where the body is clearly visible."""
         if not _visible(lms, (L_SH, R_SH, L_HIP, R_HIP)):
             return
         ankle = max((L_AN, R_AN), key=lambda i: lms[i].visibility)
@@ -151,6 +152,7 @@ def _curl(lms) -> Reading | None:
 
 @dataclass(frozen=True)
 class Exercise:
+    """How one exercise is measured and when a rep counts."""
     label: str
     log_as: str          # public.exercises name used by log-workout
     tip: str             # camera setup, shown before starting
@@ -192,6 +194,7 @@ EXERCISES: dict[str, Exercise] = {
 
 
 class RepCounter:
+    """Counts reps for one exercise from a stream of pose landmarks."""
     def __init__(self, key: str):
         self.ex = EXERCISES[key]
         self.reps = 0
@@ -216,9 +219,11 @@ class RepCounter:
 
     @property
     def phase(self) -> str | None:
+        """The current movement phase ('down' or 'bottom'), or None before the first rep starts."""
         return self._phase
 
     def update(self, lms, t: float) -> None:
+        """Process one frame's landmarks at time t: count a finished rep or update the feedback."""
         reading = self.ex.measure(lms) if lms else None  # None: no person detected
         if reading is None or reading[1]:
             self._out_of_position(t)

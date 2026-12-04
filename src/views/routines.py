@@ -31,6 +31,7 @@ def payload(name: str, notes: str, rows: list[tuple[str, str, str]]) -> dict | s
 
 
 def target_text(e: dict) -> str:
+    """A routine exercise's target as text, for example '3 × 10' or '3 × 1:30'."""
     sets = e.get("target_sets") or 1
     if e.get("target_duration_seconds"):
         s = e["target_duration_seconds"]
@@ -39,6 +40,7 @@ def target_text(e: dict) -> str:
 
 
 def editor(app, routine: dict | None, on_saved) -> None:
+    """The dialog for creating or editing a routine; on_saved runs after a save."""
     name = ui.field("Routine name", value=(routine or {}).get("name", ""), max_length=80)
     notes = ui.field("Notes (optional)", value=(routine or {}).get("notes") or "", multiline=True, max_lines=3,
                      max_length=500)
@@ -158,6 +160,7 @@ def run(app, routine: dict) -> ft.Control:
 
 
 def view(app) -> ft.Control:
+    """The Routines screen, with the cached list when offline."""
     box = ft.Column([ui.loading()], spacing=10)
 
     def render(items, *, offline=False, cached_at=None):

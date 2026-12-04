@@ -35,6 +35,7 @@ def social_viewmodel(app) -> SocialViewModel:
 
 
 def too_long(text: str) -> str | None:
+    """An error message when a chat message is over the word limit, else None."""
     n = len(text.split())
     return f"Keep messages to {MAX_CHAT_WORDS} words (this one has {n})." if n > MAX_CHAT_WORDS else None
 
@@ -68,12 +69,14 @@ def local_photo(data: bytes, **kwargs) -> ft.Image:
 
 
 def report_attachment_mime(name: str) -> str | None:
+    """The MIME type of an allowed problem-report attachment, or None if the type isn't allowed."""
     suffix = name.rsplit(".", 1)[-1].lower() if "." in name else ""
     return REPORT_ATTACHMENT_EXTENSIONS.get(suffix)
 
 
 # ---- shared bits ----------------------------------------------------------------
 def open_profile(app, user_id: str) -> None:
+    """Open a player's profile (the user's own Profile tab for themselves)."""
     from views import profile
     if user_id == app.api.user_id:
         app.go("profile")
@@ -82,6 +85,7 @@ def open_profile(app, user_id: str) -> None:
 
 
 def report_dialog(app, user_id: str, username: str, message: dict | None = None, kind: str | None = None) -> None:
+    """The dialog for reporting a user or a message."""
     reason = {"v": None}
     details = ui.field("Details (optional)", multiline=True, min_lines=2, max_lines=4, max_length=500)
 
@@ -113,6 +117,7 @@ def report_dialog(app, user_id: str, username: str, message: dict | None = None,
 
 
 def editable(m: dict, now: datetime | None = None) -> bool:
+    """True while a message is inside its edit window."""
     t = ui.parse_time(m.get("created_at"))
     return t is not None and (now or datetime.now(UTC)) - t < EDIT_WINDOW
 
@@ -472,6 +477,7 @@ def chat_panel(app, fetch, send, bubble, poll_s: float, hint: str, mine=None, ch
 
 # ---- feed --------------------------------------------------------------------------
 def feed(app) -> ft.Control:
+    """The Gymunnity feed (fitness and food posts)."""
     state = {"tab": "fitness"}
     posts = ft.Column([ui.loading()], spacing=12)
 
@@ -549,6 +555,7 @@ def feed(app) -> ft.Control:
 
 
 def new_post(app, tab: str, on_posted) -> None:
+    """The dialog for writing a new post, with photos."""
     state = {"tab": tab, "images": []}
     title = ui.field("Title (optional)", max_length=100)
     content = ui.field("What did you do today?", multiline=True, min_lines=3, max_lines=6, max_length=1000)
@@ -718,6 +725,7 @@ def edit_post(app, post: dict, on_saved) -> None:
 
 # ---- chat ---------------------------------------------------------------------------
 def chat(app) -> ft.Control:
+    """The community chat."""
     def fetch(before):
         params = {"limit": 30, **({"before": before} if before else {})}
         res = social_viewmodel(app).request("chat-history", params=params)
@@ -752,6 +760,7 @@ def chat(app) -> ft.Control:
 
 # ---- friends + DMs -------------------------------------------------------------------
 def friends(app) -> ft.Control:
+    """Friends, friend requests and people search."""
     lists = ft.Column([ui.loading()], spacing=10)
     results = ft.Column(spacing=8)
     search = ui.field("Find people by username", prefix_icon=ft.Icons.PERSON_SEARCH, expand=True)
@@ -861,6 +870,7 @@ def friends(app) -> ft.Control:
 
 
 def dm(app, friend: dict) -> ft.Control:
+    """A direct-message conversation with one friend."""
     def fetch(before):
         params = {"friend_id": friend["id"], "limit": 30, **({"before": before} if before else {})}
         res = social_viewmodel(app).request("get-dm-history", params=params)
@@ -897,17 +907,20 @@ MEDAL = {1: ui.C.gold, 2: "#cbd5e1", 3: "#d97706"}
 
 
 def strength_value(r: dict, relative: bool) -> str:
+    """A strength-board value: kilograms, or a multiple of body weight."""
     if relative:
         return f"{r['relative_e1rm']:.2f}× BW" if r.get("relative_e1rm") is not None else "–"
     return f"{r['e1rm_kg']:.0f} kg"
 
 
 def strength_detail(r: dict) -> str:
+    """The details line of a strength-board entry."""
     parts = [f"{r['weight_kg']:g} kg × {r['reps']}", r.get("strength_rank"), "form ✓" if r.get("form_verified") else None]
     return " · ".join(p for p in parts if p)
 
 
 def leaderboard(app) -> ft.Control:
+    """The XP and strength leaderboards."""
     from views.home import NAMES
     rows = ft.Column([ui.loading()], spacing=8)
     state = {"board": "xp", "path": app.me["profile"].get("focus_type") or "hybrid", "lift": "squat", "mode": "absolute"}
@@ -979,11 +992,13 @@ _start = {"tab": "feed"}
 
 
 def open_tab(app, section: str) -> None:
+    """Go to the Gymunnity tab, opened at the given section."""
     _start["tab"] = section
     app.go("social")
 
 
 def view(app) -> ft.Control:
+    """The Gymunnity screen with its section tabs."""
     first, _start["tab"] = _start["tab"], "feed"
     holder = ft.Container(BUILDERS[first](app))
 

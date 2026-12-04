@@ -25,6 +25,7 @@ WIDE = 720  # px: side rail instead of the bottom bar
 
 
 class App:
+    """The app shell: holds the backend client, offline store and signed-in profile, and switches screens."""
     def __init__(self, page: ft.Page, prefs: ft.SharedPreferences):
         self.page = page
         self.prefs = prefs
@@ -61,10 +62,12 @@ class App:
     # ---- platform --------------------------------------------------------------
     @property
     def is_desktop(self) -> bool:
+        """True on Windows, macOS or Linux, where camera workouts are available."""
         return self.page.platform in (ft.PagePlatform.WINDOWS, ft.PagePlatform.MACOS, ft.PagePlatform.LINUX)
 
     @property
     def is_staff(self) -> bool:
+        """True when the signed-in user is a moderator or an admin."""
         return bool(self.me) and self.me["profile"].get("role") in ("admin", "moderator")
 
     def run(self, fn, *args) -> None:
@@ -72,6 +75,7 @@ class App:
         self.page.run_thread(fn, *args)
 
     def toast(self, message: str, error: bool = False) -> None:
+        """Show a short message at the bottom of the screen, in red when it is an error."""
         self.page.show_dialog(ft.SnackBar(ft.Text(message, color=ui.C.text),
                                           bgcolor=ui.fade(ui.C.danger, 0xdd) if error else ui.C.panel_alt))
 
@@ -82,14 +86,17 @@ class App:
         self.page.run_task(self.prefs.set, "offline.store.v1", raw)
 
     def initialize_offline(self, raw: str | None) -> None:
+        """Load the saved offline data (workouts, meals, queue) into the offline store."""
         self.store.restore(raw or "{}")
 
     def offline_me(self) -> dict:
+        """A minimal profile built from local data, used when the app starts without internet."""
         self.workout_vm.load(self.store.list_workouts())
         return {"profile": {"username": "Offline"}, "workouts": self.workout_vm.state.logs,
                 "levelInfo": {}, "restrictions": [], "pending_sync": self.store.queue_size()}
 
     def sync_pending(self, *, force: bool = False) -> dict[str, int]:
+        """Upload queued offline workouts and meals; returns how many synced, failed and are still pending."""
         result = self.store.sync(self.api, force=force)
         if result["synced"]:
             try:
@@ -115,6 +122,7 @@ class App:
             self.show_auth()
 
     def load_me(self) -> dict:
+        """Fetch the signed-in user's profile and recent workouts from the server."""
         self.me = self.api.call("profile")
         self.workout_vm.load(self.me.get("workouts", []))
         self.me["workouts"] = self.workout_vm.state.logs
@@ -122,16 +130,19 @@ class App:
         return self.me
 
     def sign_out(self) -> None:
+        """Sign out and return to the login screen."""
         self.me = None
         self.api.sign_out()
         self.show_auth()
 
     # ---- layout ----------------------------------------------------------------
     def leave(self) -> None:
+        """Run the clean-up callbacks of the screen being left (timers, streams)."""
         while self.cleanups:
             self.cleanups.pop()()
 
     def show_auth(self, screen: str = "login") -> None:
+        """Show one of the sign-in screens: login, signup or forgot."""
         self.leave()
         self.in_main = False
         self.stack.clear()
@@ -139,6 +150,7 @@ class App:
         self.page.update()
 
     def show_main(self) -> None:
+        """Show the main app after sign-in, then check for updated legal documents."""
         self.in_main = True
         self.stack.clear()
         self.layout()
@@ -147,6 +159,7 @@ class App:
         self.run(self.sync_pending)
 
     def layout(self) -> None:
+        """Build the navigation shell: a side rail on wide windows, a bottom bar on phones."""
         wide = self.wide = (self.page.width or 0) >= WIDE
         idx = [k for k, *_ in TABS].index(self.tab)
         self.bar.selected_index = self.rail.selected_index = idx
@@ -171,6 +184,7 @@ class App:
         return pop_scope(content=content, can_pop=False, on_pop_invoked=self.on_pop_invoked)
 
     def on_resize(self, e=None) -> None:
+        """Rebuild the shell only when the window crosses the phone/desktop width line."""
         # Only crossing the WIDE line changes the shell. Rebuilding it on every resize event re-sent the
         # whole page many times a second while a desktop window was being dragged.
         if self.in_main and ((self.page.width or 0) >= WIDE) != self.wide:
@@ -178,6 +192,7 @@ class App:
             self.page.update()
 
     def go(self, tab: str) -> None:
+        """Open a top-level tab, clearing any sub-screens."""
         self.leave()
         self.tab = tab
         self.stack.clear()
@@ -194,6 +209,7 @@ class App:
         self.page.update()
 
     def back(self) -> None:
+        """Return to the previous sub-screen, if there is one."""
         if self.stack:
             self.leave()
             self.body.content = self.stack.pop()
@@ -254,6 +270,7 @@ class App:
 
 
     def on_keyboard(self, e) -> None:
+        """Treat Escape and the browser Back key like the Android back button."""
         # Desktop browser-back/Escape is useful during development and mirrors
         # Android's system back without changing the tab selected underneath.
         if getattr(e, "key", "") in ("Escape", "BrowserBack"):
@@ -261,6 +278,7 @@ class App:
 
 
 async def main(page: ft.Page):
+    """Flet entry point: set up logging, the page and the app, then restore the saved session."""
     try:
         setup_logging()
     except OSError:  # a read-only data folder must not stop the app; it just runs without a log file

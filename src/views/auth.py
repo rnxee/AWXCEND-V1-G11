@@ -28,6 +28,7 @@ def _busy(btn: ft.Control, on: bool, text: str) -> None:
 
 
 def login(app) -> ft.Control:
+    """The login screen."""
     email = ui.field("Email", keyboard_type=ft.KeyboardType.EMAIL, autofocus=True)
     password = ui.field("Password", password=True, can_reveal_password=True)
     error = ft.Text("", color=ui.C.danger, visible=False)
@@ -66,6 +67,7 @@ def login(app) -> ft.Control:
 
 
 def signup(app) -> ft.Control:
+    """The sign-up screen (age check and legal acceptance included)."""
     email = ui.field("Email", keyboard_type=ft.KeyboardType.EMAIL, autofocus=True)
     password = ui.field("Password (8+ characters)", password=True, can_reveal_password=True)
     confirm = ui.field("Confirm password", password=True, can_reveal_password=True)
@@ -165,6 +167,7 @@ def signup(app) -> ft.Control:
 
 
 def forgot(app) -> ft.Control:
+    """The forgot-password screen: request the email, paste the link, set a new password."""
     email = ui.field("Email", keyboard_type=ft.KeyboardType.EMAIL, autofocus=True)
     code = ui.field("Reset link from the email", multiline=True, max_lines=3)
     new_pw = ui.field("New password (8+ chars)", password=True, can_reveal_password=True)

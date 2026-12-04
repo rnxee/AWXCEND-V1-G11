@@ -86,6 +86,7 @@ def log_workout(app, payload: dict, on_done=None) -> None:
 
 
 def open_camera(app) -> None:
+    """Open camera workouts on desktop, or explain that they are desktop only."""
     if not app.is_desktop:
         app.page.show_dialog(ft.AlertDialog(
             title=ft.Text("Camera workouts"),
@@ -101,6 +102,7 @@ def open_camera(app) -> None:
 
 
 def view(app) -> ft.Control:
+    """The Train screen: log a workout and open routines, plans, missions and the camera."""
     vm = workout_viewmodel(app)
     state = {"unit": "kg"}
     exercise = ui.dropdown("Exercise", EXERCISES, "benchpress", enable_filter=True, editable=True, expand=True)

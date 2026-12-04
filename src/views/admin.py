@@ -21,6 +21,7 @@ def _act(app, fn: str, body: dict, ok: str, reload) -> None:
 
 
 def reports(app) -> ft.Control:
+    """The moderators' list of open reports, with actions."""
     box = ft.Column([ui.loading()], spacing=10)
 
     def load():
@@ -63,6 +64,7 @@ def reports(app) -> ft.Control:
 
 
 def posts(app) -> ft.Control:
+    """The queue of posts waiting for moderation."""
     box = ft.Column([ui.loading()], spacing=10)
 
     def load():
@@ -89,6 +91,7 @@ def posts(app) -> ft.Control:
 
 
 def users(app) -> ft.Control:
+    """Search users and manage roles and sanctions."""
     box = ft.Column(spacing=10)
     search = ui.field("Search users", prefix_icon=ft.Icons.SEARCH, expand=True)
     is_admin = app.me["profile"].get("role") == "admin"
@@ -213,6 +216,7 @@ BUILDERS = {"reports": reports, "posts": posts, "bugs": bugs, "sanctions": sanct
 
 
 def view(app) -> ft.Control:
+    """The admin screen, showing only the sections the user's role allows."""
     holder = ft.Container(reports(app))
     role = app.me["profile"].get("role")
     sections = [(k, label) for k, label, roles in SECTIONS if role in roles]

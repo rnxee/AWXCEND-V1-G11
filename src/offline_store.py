@@ -21,6 +21,7 @@ CACHE_STALE_SECONDS = 24 * 60 * 60
 
 
 def now_iso() -> str:
+    """The current time in UTC as an ISO 8601 string."""
     return datetime.now(UTC).isoformat()
 
 
@@ -89,15 +90,18 @@ class OfflineStore:
             return {}
 
     def restore(self, raw: Any) -> None:
+        """Replace the store's contents with previously saved data, repairing anything malformed."""
         with self._lock:
             self._data = self._normalise(raw)
             self._write()
 
     def export(self) -> dict[str, Any]:
+        """A copy of everything in the store, for saving."""
         with self._lock:
             return deepcopy(self._data)
 
     def set_account(self, user_id: str | None) -> None:
+        """Switch the store to this account's local data, creating it on first use."""
         with self._lock:
             self.account_id = user_id
             if user_id:
@@ -131,6 +135,7 @@ class OfflineStore:
 
     # ---- local workout and meal records ------------------------------------
     def add_workout(self, payload: dict[str, Any], user_id: str | None = None) -> dict[str, Any]:
+        """Save a workout locally and queue it for upload with a fresh request id."""
         with self._lock:
             local_id = f"local-{uuid4()}"
             request_id = str(uuid4())
@@ -152,6 +157,7 @@ class OfflineStore:
             return deepcopy(record)
 
     def add_meal(self, payload: dict[str, Any], user_id: str | None = None) -> dict[str, Any]:
+        """Save a meal locally and queue it for upload with a fresh request id."""
         with self._lock:
             local_id = f"local-{uuid4()}"
             request_id = str(uuid4())
@@ -177,10 +183,12 @@ class OfflineStore:
             return deepcopy(record)
 
     def list_workouts(self, user_id: str | None = None) -> list[dict[str, Any]]:
+        """This account's locally stored workouts."""
         with self._lock:
             return deepcopy(self._account(user_id)["workouts"])
 
     def list_meals(self, user_id: str | None = None) -> list[dict[str, Any]]:
+        """This account's locally stored meals."""
         with self._lock:
             return deepcopy(self._account(user_id)["meals"])
 
@@ -274,11 +282,13 @@ class OfflineStore:
         })
 
     def queue_size(self, user_id: str | None = None) -> int:
+        """How many uploads are still waiting in this account's queue."""
         with self._lock:
             return len(self._account(user_id)["queue"])
 
     # ---- cached read-only data ----------------------------------------------
     def cache_foods(self, items: list[dict[str, Any]], user_id: str | None = None) -> None:
+        """Remember food search results so they can be shown offline."""
         with self._lock:
             account = self._account(user_id)
             by_key = {self._food_key(item): item for item in account["foods"]}
@@ -289,6 +299,7 @@ class OfflineStore:
             self._touch()
 
     def cached_foods(self, query: str = "", user_id: str | None = None) -> list[dict[str, Any]]:
+        """Cached foods whose name contains the query (all of them for an empty query)."""
         q = query.strip().casefold()
         with self._lock:
             foods = self._account(user_id)["foods"]
@@ -300,6 +311,7 @@ class OfflineStore:
         return str(food.get("food_id") or food.get("usda_fdc_id") or food.get("name", "")).casefold()
 
     def cache_routines(self, routines: list[dict[str, Any]], user_id: str | None = None) -> None:
+        """Remember the user's routines, stamped with the time they were cached."""
         with self._lock:
             account = self._account(user_id)
             old = {str(r.get("id")): r for r in account["routines"] if r.get("id")}
@@ -316,6 +328,7 @@ class OfflineStore:
             self._touch()
 
     def cached_routines(self, user_id: str | None = None) -> tuple[list[dict[str, Any]], str | None]:
+        """The cached routines and the time of the newest cache entry."""
         with self._lock:
             rows = deepcopy(self._account(user_id)["routines"])
             stamp = max((r.get("cached_at") for r in rows if r.get("cached_at")), default=None)
@@ -338,6 +351,7 @@ class OfflineStore:
 
     @staticmethod
     def cache_is_stale(cached_at: str | None, now: float | None = None) -> bool:
+        """True when a cache entry has no valid time or is older than CACHE_STALE_SECONDS."""
         if not cached_at:
             return True
         try:
@@ -350,6 +364,7 @@ class OfflineStore:
             return True
 
     def cache_plan(self, response: dict[str, Any], user_id: str | None = None) -> None:
+        """Remember the current training plan, keeping days the user marked while offline."""
         with self._lock:
             account = self._account(user_id)
             previous = account["plans"][0] if account["plans"] and isinstance(account["plans"][0], dict) else {}
@@ -366,6 +381,7 @@ class OfflineStore:
             self._touch()
 
     def cached_plan(self, user_id: str | None = None) -> tuple[dict[str, Any] | None, str | None]:
+        """The cached training plan and when it was cached, or (None, None)."""
         with self._lock:
             rows = self._account(user_id)["plans"]
             if not rows or not isinstance(rows[0], dict):
@@ -373,6 +389,7 @@ class OfflineStore:
             return deepcopy(rows[0].get("response")), rows[0].get("cached_at")
 
     def set_plan_day(self, day: str, status: str, user_id: str | None = None) -> bool:
+        """Set the status of a day in the cached plan while offline; False if no plan is cached."""
         with self._lock:
             account = self._account(user_id)
             if not account["plans"] or not isinstance(account["plans"][0].get("response"), dict):
@@ -392,6 +409,7 @@ class OfflineStore:
 
     # ---- server merge and synchronization ----------------------------------
     def merge_workouts(self, remote: list[dict[str, Any]], user_id: str | None = None) -> list[dict[str, Any]]:
+        """Combine server workouts with local ones without duplicating records that already synced."""
         with self._lock:
             account = self._account(user_id)
             local = account["workouts"]
@@ -406,6 +424,7 @@ class OfflineStore:
             return deepcopy(sorted(local, key=lambda r: r.get("logged_at", ""), reverse=True))
 
     def merge_meals(self, remote: list[dict[str, Any]], user_id: str | None = None) -> list[dict[str, Any]]:
+        """Combine server meals with local ones without duplicating records that already synced."""
         with self._lock:
             account = self._account(user_id)
             local = account["meals"]
