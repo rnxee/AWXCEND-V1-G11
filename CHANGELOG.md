@@ -7,11 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.2.0] - 2026-12-DD
+## [1.2.0] - 2026-12-04
 
 ### Added
 - About view (Profile → About AWXCEND) with the app name, release version, team and a bug-report link.
-- Summary view with a chart of computed values. <!-- TODO: describe Jay's Summary view when it is merged -->
+- Summary view (Home or Profile → Summary): the last 7 days of workouts, active days, lifted volume
+  and average calories, with bar charts per day and a day-by-day table, all computed from the stored logs.
 - Error log file in the user data folder (`awxcend.log`, rotating at 1 MB), with network timeouts,
   connection failures and server errors written to it. No tokens or personal data are logged.
 - Data folder helper (`src/data/paths.py`): `FLET_APP_STORAGE_DATA` for packaged apps, else the OS's
@@ -28,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reach the data.
 - CI workflow renamed to `ci.yml`.
 - `requirements.txt` and `pyproject.toml` pin exact versions.
+- README rewritten with setup, run, test and build steps, architecture, data and privacy, credits,
+  the AI use disclosure and known limitations; docstrings on every public class and function.
 
 ### Removed
 - `.vscode/settings.json` from the repository (editor settings are personal).
