@@ -22,6 +22,7 @@ MIN_GOOD_FPS = 18  # below this, fast reps can fall between frames
 
 
 def view(app) -> ft.Control:
+    """The camera workout screen (desktop only)."""
     state = {"key": "pushup", "session": None}
     img = ft.Image(src="brand/awxcend-symbol.webp", fit=ft.BoxFit.CONTAIN, gapless_playback=True,
                    border_radius=12, expand=True)

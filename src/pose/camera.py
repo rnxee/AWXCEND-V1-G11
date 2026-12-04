@@ -58,6 +58,7 @@ class LatestFrame:
         self.size = (0, 0)  # the source's own resolution, before any downscaling
 
     def run(self) -> None:
+        """Read frames until stopped, always keeping only the newest one."""
         try:
             while not self.stop.is_set():
                 ok, frame = self.cap.read()
@@ -87,6 +88,7 @@ class LatestFrame:
 
 
 class CameraSession:
+    """One camera workout: reads the video, runs pose detection and counts reps on a background thread."""
     def __init__(self, exercise: str, on_frame: Callable, on_error: Callable[[str], None],
                  source: int | str = 0, countdown: int = 3, rotate: int = 0):
         self.counter = RepCounter(exercise)
@@ -99,9 +101,11 @@ class CameraSession:
         self.reader: LatestFrame | None = None  # live stream stats for the UI
 
     def start(self) -> None:
+        """Start the camera session on a background thread."""
         threading.Thread(target=self._run, daemon=True).start()
 
     def stop(self) -> None:
+        """Ask the camera session to stop."""
         self._stop.set()
 
     def _open(self):

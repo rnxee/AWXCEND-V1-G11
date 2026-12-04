@@ -8,6 +8,7 @@ import flet as ft
 
 
 class C:
+    """The app's colour palette; change colours here, not in the views."""
     void = "#05070d"
     void_deep = "#030409"
     panel = "#0b0f1a"
@@ -45,6 +46,7 @@ CHAMFER = ft.BeveledRectangleBorder(radius=7)  # the hard cut corners of the Sys
 
 
 def theme() -> ft.Theme:
+    """The Material theme for the whole app (dark, Lato font, AWXCEND colours)."""
     return ft.Theme(
         use_material3=True,
         font_family="Lato",
@@ -71,6 +73,7 @@ def mix(a: str, b: str, t: float) -> str:
 
 
 def glow(color: str, strength: int = 0x55, blur: int = 16) -> list[ft.BoxShadow]:
+    """A soft coloured glow to use as a control's shadow."""
     return [ft.BoxShadow(blur_radius=blur, spread_radius=0, color=fade(color, strength))]
 
 
@@ -90,20 +93,24 @@ def backdrop(content: ft.Control) -> ft.Control:
 
 # ---- text -------------------------------------------------------------------
 def title(text: str, size: int = 20, color: str = C.text) -> ft.Text:
+    """A screen title: upper case, Michroma font, glowing."""
     return ft.Text(text.upper(), font_family="Michroma", size=size, color=color,
                    style=ft.TextStyle(letter_spacing=1.5, shadow=glow(C.primary, 0x99, 18)))
 
 
 def heading(text: str, size: int = 16, color: str = C.text) -> ft.Text:
+    """A bold heading."""
     return ft.Text(text, font_family="LatoBlack", size=size, color=color)
 
 
 def label(text: str, color: str = C.dim, size: int = 12) -> ft.Text:
+    """A small upper-case label."""
     return ft.Text(text.upper(), size=size, color=color, font_family="LatoBold",
                    style=ft.TextStyle(letter_spacing=1.2))
 
 
 def body(text: str, color: str = C.dim, size: int = 14, **kw) -> ft.Text:
+    """Body text."""
     return ft.Text(text, color=color, size=size, **kw)
 
 
@@ -114,6 +121,7 @@ def num(value, size: int = 24, color: str = C.text) -> ft.Text:
 
 
 def diamond(color: str = C.accent, size: int = 8) -> ft.Control:
+    """A small glowing diamond used as a bullet in section headers."""
     return ft.Container(width=size, height=size, bgcolor=color, rotate=ft.Rotate(math.pi / 4),
                         shadow=glow(color, 0x99, 8))
 
@@ -213,12 +221,14 @@ def _field_style() -> dict:
 
 
 def field(lbl: str, **kw) -> ft.TextField:
+    """A text field in the app's style."""
     # No input filter here: a deny-filter built from BAD_CHARS blocked ALL typing in the real app (the
     # escapes don't survive the trip to Flutter). The server strips these characters (cleanText) anyway.
     return ft.TextField(label=lbl, **{**_field_style(), **kw})
 
 
 def number_field(lbl: str, value="", decimals: bool = False, **kw) -> ft.TextField:
+    """A text field that only accepts whole numbers, or numbers with up to two decimals."""
     # Flet refuses a keystroke that would break the pattern. A lone "." got through before, and float(".")
     # then crashed whichever form read the field; ".5" is still allowed (backspacing "7.5" passes it).
     pattern = r"^(\d+\.?\d{0,2}|\.\d{1,2})?$" if decimals else r"^\d*$"
@@ -227,6 +237,7 @@ def number_field(lbl: str, value="", decimals: bool = False, **kw) -> ft.TextFie
 
 
 def dropdown(lbl: str, options: list[tuple[str, str]], value: str | None = None, **kw) -> ft.Dropdown:
+    """A dropdown in the app's style; options are (key, text) pairs."""
     style = {k: v for k, v in _field_style().items() if k != "cursor_color"}
     return ft.Dropdown(label=lbl, value=value, options=[ft.DropdownOption(key=k, text=t) for k, t in options],
                        **{**style, **kw})
@@ -299,17 +310,20 @@ def multi_chips(options: list[tuple[str, str]], selected: set[str]) -> ft.Row:
 
 # ---- states -----------------------------------------------------------------
 def loading(text: str = "Loading...") -> ft.Control:
+    """A small spinner with a label, shown while data loads."""
     return ft.Container(ft.Row([ft.ProgressRing(width=18, height=18, stroke_width=2, color=C.accent),
                                 label(text, C.dim, 12)], alignment=ft.MainAxisAlignment.CENTER), padding=24)
 
 
 def empty(text: str, icon=ft.Icons.INBOX_OUTLINED) -> ft.Control:
+    """A centred icon and message for an empty list."""
     return ft.Container(ft.Column([icon_chip(icon, C.faint, 44), body(text, text_align=ft.TextAlign.CENTER)],
                                   horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=10), padding=24,
                         alignment=ft.Alignment.CENTER)
 
 
 def error_box(text: str, on_retry=None) -> ft.Control:
+    """An error message in a red card, with a Retry button when on_retry is given."""
     items = [ft.Icon(ft.Icons.ERROR_OUTLINE, color=C.danger), ft.Text(text, color=C.danger, expand=True)]
     if on_retry:
         items.append(button("Retry", lambda e: on_retry(), kind="text"))
@@ -325,6 +339,7 @@ def avatar(name: str, size: int = 40, color: str = C.primary) -> ft.Control:
 
 
 def rank_text(p: dict) -> str:
+    """The rank name with its sub-level, for example 'Iron Rookie 2'."""
     rank = p.get("rank") or "Unranked"
     sub = p.get("rank_sub_index")
     return f"{rank} {sub}" if sub else rank

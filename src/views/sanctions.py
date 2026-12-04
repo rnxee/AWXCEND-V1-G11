@@ -31,6 +31,7 @@ def preview(kind: str, privileges: list[str], key: str, reason: str) -> str:
 
 
 def issue_dialog(app, user: dict, report_id: str | None = None, on_done=None) -> None:
+    """The dialog a moderator uses to ban or restrict a user."""
     state = {"kind": "restrict", "span": "1d"}
     boxes = {k: ft.Checkbox(label=label, value=k == "chat") for k, label in PRIVILEGES}
     privilege_box = ft.Column(list(boxes.values()), spacing=0)

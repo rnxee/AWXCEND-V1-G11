@@ -34,6 +34,7 @@ def _attributes(p: dict) -> ft.Control:
 
 
 def edit_dialog(app) -> None:
+    """The dialog for editing the user's own profile."""
     p = app.me["profile"]
     username = ui.field("Username", value=p.get("username") or "", max_length=30)
     bio = ui.field("Bio", value=p.get("bio") or "", multiline=True, max_lines=4, max_length=300)
@@ -74,6 +75,7 @@ def edit_dialog(app) -> None:
 
 
 def view(app) -> ft.Control:
+    """The user's own Profile screen."""
     from views import admin, coach, social
     me, p = app.me, app.me["profile"]
     body_stats = [(k, v) for k, v in (("Weight", f"{p['weight_kg']:g} kg" if p.get("weight_kg") else None),
@@ -120,6 +122,7 @@ def view(app) -> ft.Control:
 
 
 def public(app, user_id: str) -> ft.Control:
+    """Another player's public profile."""
     from views import social
     box = ft.Column([ui.loading()], spacing=14)
 

@@ -24,11 +24,13 @@ def survey_answers(goal, experience, days: list[str], minutes, equipment) -> dic
 
 
 def dose(x: dict) -> str:
+    """One exercise of a plan as text, for example 'Push-up · 3 × 10 reps'."""
     amount = f"{x['seconds']} s" if x.get("seconds") else f"{x.get('reps') or '?'} reps"
     return f"{x.get('label') or x.get('exercise')} · {x.get('sets', 1)} × {amount}"
 
 
 def training(app) -> ft.Control:
+    """The monthly training plan screen."""
     box = ft.Column([ui.loading()], spacing=12)
 
     def call(payload=None):
@@ -139,6 +141,7 @@ def training(app) -> ft.Control:
 
 
 def budget(app) -> ft.Control:
+    """The food budget helper screen."""
     box = ft.Column([ui.loading()], spacing=10)
     daily = ui.number_field("Daily food budget (₱)", "", decimals=True, expand=True)
 

@@ -6,6 +6,7 @@ from api import ApiError
 
 
 def view(app) -> ft.Control:
+    """The AI coach screen; asks for the AI notice before showing advice."""
     box = ft.Column([ui.loading()], spacing=14)
     notice: dict = {}
 

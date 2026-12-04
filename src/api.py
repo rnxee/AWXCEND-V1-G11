@@ -29,6 +29,7 @@ SUSPENDED = "Account suspended"  # how every function's ban message starts (_sha
 
 
 class ApiError(Exception):
+    """An error from the backend or the network, with a message that is safe to show the user."""
     def __init__(self, message: str, status: int = 0, code: str | None = None):
         super().__init__(message)
         self.status = status
@@ -78,6 +79,7 @@ def _answered(res: httpx.Response) -> bool:
 
 
 class Api:
+    """Client for the Supabase Auth API and the Edge Functions, holding the signed-in session."""
     def __init__(self, url: str, key: str, transport: httpx.BaseTransport | None = None,
                  on_session: Callable[[Session | None], None] | None = None):
         self.url = url.rstrip("/")
@@ -90,9 +92,11 @@ class Api:
     # ---- session -------------------------------------------------------------
     @property
     def user_id(self) -> str | None:
+        """The signed-in user's id, or None when nobody is signed in."""
         return self.session["user"]["id"] if self.session else None
 
     def set_session(self, session: Session | None) -> None:
+        """Store the new session (or None) and tell the app so it can save it."""
         self.session = session
         self.on_session(session)
 
@@ -116,6 +120,7 @@ class Api:
 
     # ---- auth ----------------------------------------------------------------
     def sign_up(self, email: str, password: str) -> Session | None:
+        """Create an account; returns the session, or None if email confirmation is required first."""
         data = self._auth("signup", {"email": email, "password": password})
         if data.get("access_token"):
             self.set_session(data)
@@ -123,11 +128,13 @@ class Api:
         return None  # email confirmation is on: no session yet
 
     def sign_in(self, email: str, password: str) -> Session:
+        """Sign in with email and password and keep the returned session."""
         data = self._auth("token", {"email": email, "password": password}, params={"grant_type": "password"})
         self.set_session(data)
         return data
 
     def refresh(self) -> None:
+        """Swap the refresh token for a new access token, once even when several threads ask at once."""
         stale = self.session
         with self._refresh_lock:
             if self.session is not stale:  # another thread already refreshed
@@ -145,6 +152,7 @@ class Api:
             self.set_session(data)
 
     def send_recovery_code(self, email: str) -> None:
+        """Ask Supabase to email a password-reset link to this address."""
         self._auth("recover", {"email": email})
 
     def recover(self, email: str, pasted: str) -> None:
@@ -171,9 +179,11 @@ class Api:
             raise ApiError("Paste the whole reset link from the email (or the page address it opened).")
 
     def set_password(self, password: str) -> None:
+        """Change the signed-in user's password."""
         self._auth("user", {"password": password}, method="PUT", bearer=self.session["access_token"])
 
     def sign_out(self) -> None:
+        """Sign out on the server if possible, then forget the session locally."""
         if self.session:
             try:
                 self._auth("logout", bearer=self.session["access_token"])

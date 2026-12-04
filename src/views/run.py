@@ -24,6 +24,7 @@ MIN_LOG_M = 100  # shorter than this isn't worth a workout (and is mostly GPS se
 
 
 def clock(seconds: float) -> str:
+    """Seconds as m:ss, or h:mm:ss from one hour on."""
     s = int(seconds)
     return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
 
@@ -73,6 +74,7 @@ def ensure_consent(app, proceed, cancel) -> None:
 
 
 def view(app) -> ft.Control:
+    """The Run / Walk GPS screen."""
     if fg is None or app.page.web:
         return ui.screen("Run / Walk", ui.empty("GPS tracking isn't available in this version of the app.",
                                                 ft.Icons.LOCATION_OFF))

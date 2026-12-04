@@ -118,6 +118,7 @@ def report_problem(app) -> None:
 
 
 def view(app) -> ft.Control:
+    """The Account & privacy screen: data download, hiding or deleting the account, the strength board, problem reports."""
     p = app.me["profile"]
     hidden = bool(p.get("deactivated_at"))
     board = ft.Column([ui.loading()], spacing=10)

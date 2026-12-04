@@ -19,6 +19,7 @@ def _streak(me: dict) -> int:
 
 
 def workout_line(w: dict) -> str:
+    """A workout as one line of text, for example 'Squat · 3×10 · 60 kg'."""
     ex = w.get("exercise") or ""
     name = NAMES.get(ex) or ex.replace("_", " ").title()
     if w.get("duration_seconds"):
@@ -33,6 +34,7 @@ def workout_line(w: dict) -> str:
 
 
 def sync_label(record: dict) -> str:
+    """A short label for a record's sync state."""
     return {
         "pending": "saved locally · pending sync",
         "failed": "saved locally · sync failed",
@@ -46,6 +48,7 @@ def deletable(w: dict, now: datetime | None = None) -> bool:
 
 
 def confirm_delete_workout(app, w: dict, after) -> None:
+    """Ask for confirmation, then delete the workout and call after() when done."""
     vm = workout_viewmodel(app)
 
     def go(e):
@@ -103,6 +106,7 @@ def edit_workout(app, w: dict, after) -> None:
 
 
 def view(app) -> ft.Control:
+    """The Home (dashboard) screen."""
     me, p = app.me, app.me["profile"]
     lvl = me.get("levelInfo") or {}
     need = lvl.get("xpForNextLevel") or 1
