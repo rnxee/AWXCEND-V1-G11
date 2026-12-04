@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from data.social_repository import SocialRepository
+
 
 class SocialViewModel:
     """Forward social commands to the repository and retain the last error."""
@@ -20,3 +22,8 @@ class SocialViewModel:
             raise
         self.last_error = None
         return result
+
+
+def create_social_viewmodel(app) -> SocialViewModel:
+    """Wire a SocialViewModel to the app's backend client."""
+    return SocialViewModel(SocialRepository(app.api))

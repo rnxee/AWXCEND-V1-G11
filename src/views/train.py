@@ -4,8 +4,7 @@ import flet as ft
 
 import ui
 from api import ApiError
-from data.workout_repository import WorkoutRepository
-from viewmodels.workout_viewmodel import WorkoutViewModel
+from viewmodels.workout_viewmodel import WorkoutViewModel, create_workout_viewmodel
 
 # Must agree with public.exercises (name + metric_type) or log-workout rejects the save.
 EXERCISES = [
@@ -30,12 +29,7 @@ def workout_viewmodel(app) -> WorkoutViewModel:
     """Return the app-wide workout ViewModel, with a test-friendly lazy fallback."""
     vm = getattr(app, "workout_vm", None)
     if vm is None:
-        vm = WorkoutViewModel(
-            WorkoutRepository(app.api, getattr(app, "store", None),
-                              sync=getattr(app, "sync_pending", None),
-                              refresh=getattr(app, "load_me", None)),
-            exercises=dict(EXERCISES), timed=TIMED,
-        )
+        vm = create_workout_viewmodel(app, EXERCISES, TIMED)
         app.workout_vm = vm
     return vm
 

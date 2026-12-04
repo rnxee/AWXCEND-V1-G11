@@ -8,7 +8,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
-from api import ApiError
+from data.workout_repository import RepositoryError as ApiError
+from data.workout_repository import WorkoutRepository
 
 
 @dataclass
@@ -209,3 +210,10 @@ class WorkoutViewModel:
         if not 0 <= weight <= 500:
             return None, "Weight must be 0-500 kg."
         return weight, None
+
+
+def create_workout_viewmodel(app, exercises: dict, timed: Iterable[str]) -> "WorkoutViewModel":
+    """Wire a WorkoutViewModel to the app's backend client and offline store."""
+    repo = WorkoutRepository(app.api, getattr(app, "store", None),
+                             sync=getattr(app, "sync_pending", None), refresh=getattr(app, "load_me", None))
+    return WorkoutViewModel(repo, exercises=dict(exercises), timed=timed)

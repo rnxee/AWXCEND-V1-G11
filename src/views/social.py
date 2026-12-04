@@ -8,8 +8,7 @@ import flet as ft
 
 import ui
 from api import ApiError
-from data.social_repository import SocialRepository
-from viewmodels.social_viewmodel import SocialViewModel
+from viewmodels.social_viewmodel import SocialViewModel, create_social_viewmodel
 
 log = logging.getLogger(__name__)
 
@@ -30,7 +29,7 @@ def social_viewmodel(app) -> SocialViewModel:
     """Return the app-scoped social ViewModel, lazily for view tests."""
     vm = getattr(app, "social_vm", None)
     if vm is None:
-        vm = SocialViewModel(SocialRepository(app.api))
+        vm = create_social_viewmodel(app)
         app.social_vm = vm
     return vm
 
