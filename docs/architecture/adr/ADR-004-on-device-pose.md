@@ -3,7 +3,7 @@
 > **Rewrite: Gelorenz D. Sta. Ana**
 
 - **Status:** Accepted (v1.0.0)
-- **Deciders:** Team Apollo
+- **Deciders:** Team Batag
 
 ## Context
 

@@ -1,7 +1,7 @@
 # Part I — Software Requirements Specification (SRS)
 
 **Product:** AWXCEND — gamified fitness and nutrition app (Python + Flet client, Supabase backend)
-**Team:** Apollo (CS 3110) · **Version of this SRS:** 2.0 (final) · **Release described:** 1.1.0 and the work after it
+**Team:** Batag (CS 3110) · **Version of this SRS:** 2.0 (final) · **Release described:** 1.1.0 and the work after it
 **Structure:** ISO/IEC/IEEE 29148:2018 SRS outline; requirements written as EARS "shall" statements (Mavin et al., 2009).
 
 > Items marked **[TEAM INPUT]** need facts that only the team has (names, interview notes, dates). The document must not be submitted until they are filled in.
@@ -14,7 +14,7 @@
 
 ### 1.1 Purpose
 
-This SRS states what AWXCEND must do and how well it must do it. It is written for the instructor, the team (Apollo), and the test users. Every requirement here has an ID, a fit criterion, and at least one test case. The machine-readable copies are [`docs/testing/requirements.csv`](../testing/requirements.csv) and [`docs/testing/test_cases.csv`](../testing/test_cases.csv). `tools/trace_check.py` checks that the two files agree.
+This SRS states what AWXCEND must do and how well it must do it. It is written for the instructor, the team (Batag), and the test users. Every requirement here has an ID, a fit criterion, and at least one test case. The machine-readable copies are [`docs/testing/requirements.csv`](../testing/requirements.csv) and [`docs/testing/test_cases.csv`](../testing/test_cases.csv). `tools/trace_check.py` checks that the two files agree.
 
 ### 1.2 Scope
 
@@ -107,7 +107,7 @@ The system has two parts (C4 context and container diagrams in Part II §3):
 
 ## 2 References
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 The full APA list is at the end of the manuscript ([`docs/references.md`](../references.md)). The key references:
 - ISO/IEC/IEEE 29148:2018 (requirements engineering);
@@ -357,7 +357,7 @@ ER diagram: [`docs/architecture/diagrams.md`](../architecture/diagrams.md#er-dia
 
 ## 4 Verification
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 Every requirement's verification method and test case IDs are listed below. The full test cases are in Part III and in `test_cases.csv`.
 
@@ -403,7 +403,7 @@ Every requirement's verification method and test case IDs are listed below. The 
 
 ### Appendix A — Requirements Traceability Matrix
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 The **Need** column gives the elicitation record or source. **Design** points to Part II. **Code** gives the main module.
 
@@ -439,7 +439,7 @@ The **Need** column gives the elicitation record or source. **Design** points to
 
 ### Appendix B — Assumptions and Dependencies
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 1. Supabase (free plan) stays available, and project `gwtdcxvfvnyfsvnbgneo` keeps its current limits.
 2. Players use Android 10 or newer, or Windows 10/11. The camera feature needs a webcam or a phone used as one.
@@ -449,7 +449,7 @@ The **Need** column gives the elicitation record or source. **Design** points to
 
 ### Appendix C — Open Issues and Self-Review
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 | # | Issue | Owner | Status |
 |---|---|---|---|

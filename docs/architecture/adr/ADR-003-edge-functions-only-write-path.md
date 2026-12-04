@@ -3,7 +3,7 @@
 > **Rewrite: Renz Angelo S. Priela**
 
 - **Status:** Accepted (2026-10-16)
-- **Deciders:** Team Apollo
+- **Deciders:** Team Batag
 
 ## Context
 

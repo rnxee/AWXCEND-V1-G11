@@ -11,6 +11,7 @@ Update Field so its page numbers are filled in.
 """
 import re
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 import docx
@@ -27,13 +28,14 @@ FIGURES = DOCS / "manuscript" / "figures"
 TITLE_PAGE_END = 14  # body elements 0..14 of the template are the title page
 TITLE_FILL = {
     "[SYSTEM NAME]": "AWXCEND",
-    "[Team Name]": "Apollo",
+    "[Team Name]": "Batag",
     "[Full Name, Role (for example Requirements Lead)]": "Gelorenz D. Sta. Ana, Team Lead and UI",
     "Version [1.0.0]": "Version 1.2.0",
     "Release tag [v1.0.0]": "Release tag v1.2.0",
     "[December 10, 2026]": "December 10, 2026",
 }
-MEMBER_SLOTS = ["Renz Angelo S. Priela, Backend", "[TEAM INPUT: Full Name, Role]"]
+MEMBER_SLOTS = ["Renz Angelo S. Priela, Backend", "Jay Marion B. Ubante, Documentation"]
+EXTRA_MEMBERS = ["Ydonna Pearl B. Quiaño, Documentation"]  # the template has three member lines
 INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\*[^*\s][^*]*?\*|\[[^\]]+\]\([^)]+\))")
 
 
@@ -186,6 +188,7 @@ def render(doc, path: Path, shift: int = 0, skip: tuple[str, ...] = (), only: tu
 
 def fill_title_page(paragraphs) -> None:
     slots = iter(MEMBER_SLOTS)
+    last_member = None
     for par in paragraphs:
         text = par.text
         new = text
@@ -197,6 +200,14 @@ def fill_title_page(paragraphs) -> None:
             par.runs[0].text = new
             for run in par.runs[1:]:
                 run.text = ""
+            last_member = par if new in MEMBER_SLOTS else last_member
+    for name in reversed(EXTRA_MEMBERS):
+        copy = deepcopy(last_member._p)
+        last_member._p.addnext(copy)
+        runs = copy.findall(qn("w:r"))
+        for k, r in enumerate(runs):
+            for t in r.findall(qn("w:t")):
+                t.text = name if k == 0 else ""
 
 
 def main() -> int:

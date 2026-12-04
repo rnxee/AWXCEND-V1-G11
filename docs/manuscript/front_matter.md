@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | Course | CS 3110: Software Engineering 1 — Final Project: SE1 Capstone Project |
-| Team | Apollo |
-| Members | Gelorenz D. Sta. Ana · Renz Angelo S. Priela · **[TEAM INPUT: other members]** |
+| Team | Batag |
+| Members | Gelorenz D. Sta. Ana (Team Lead, UI) · Renz Angelo S. Priela (Backend) · Jay Marion B. Ubante (Documentation) · Ydonna Pearl B. Quiaño (Documentation) |
 | Instructor | Tiffany Lyn O. Pandes, MSc. |
 | Date | December 2026 |
 | Repository | https://github.com/rnxee/AWXCEND-V1-G11 |
@@ -65,6 +65,6 @@ The team did the following without AI: the elicitation interviews and survey, th
 
 ## Acknowledgments
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 **[TEAM INPUT]**: thank the instructor, the testers and UAT participants (only with their permission), and anyone else who helped.

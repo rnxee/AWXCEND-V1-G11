@@ -4,7 +4,7 @@
 
 - **Status:** Accepted (v1.1.0)
 - **Date:** 2026-10-25
-- **Deciders:** Team Apollo
+- **Deciders:** Team Batag
 
 ## Context
 

@@ -46,7 +46,8 @@ The timeline below comes from the repository history. Each "actual" end date is 
 |---|---|
 | Renz Angelo S. Priela (both git names) | 39 |
 | Gelorenz D. Sta. Ana (both git names) | 26 |
-| Documentation and testing member | **[TEAM INPUT]** (0 so far) |
+| Jay Marion B. Ubante (Documentation) | **[TEAM INPUT]** |
+| Ydonna Pearl B. Quiaño (Documentation) | **[TEAM INPUT]** |
 
 ## 3 Risk Register and Review Log
 

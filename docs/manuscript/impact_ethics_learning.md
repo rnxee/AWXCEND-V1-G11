@@ -2,7 +2,7 @@
 
 ## 1 Social and user impact
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 AWXCEND is free and runs on low-end Android phones. Players who cannot pay for a coach or a subscription app can still use it.
 
@@ -20,7 +20,7 @@ What could work against the player:
 
 ## 2 Privacy and data protection (RA 10173)
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 AWXCEND processes personal information: name, email, age and sex. It also processes data that can reveal health: weight, height, meals and training. Under the Data Privacy Act of 2012 and its IRR, the system applies the principles of transparency, legitimate purpose and proportionality as follows.
 
@@ -37,7 +37,7 @@ AWXCEND processes personal information: name, email, age and sex. It also proces
 
 ## 3 Security and abuse
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 Community features can be abused. The moderation design has four parts:
 - **Reports and sanctions:** players report users, and moderators can ban or restrict them (FR-18, FR-19).
@@ -47,7 +47,7 @@ Community features can be abused. The moderation design has four parts:
 
 ## 4 Professional ethics (ACM/IEEE-CS Software Engineering Code)
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 | Principle | Application in this project |
 |---|---|
@@ -58,7 +58,7 @@ Community features can be abused. The moderation design has four parts:
 
 ## 5 Sustainability and maintainability
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 - **Rules in one place:** the rules live on the server and in pure modules (counters, GPS, ViewModel), so a change is made once.
 - **Automatic checks:** CI runs lint, the tests, the layer check and the traceability check on every push. A future team can change the code safely.
@@ -79,4 +79,5 @@ Community features can be abused. The moderation design has four parts:
 |---|---|
 | Gelorenz D. Sta. Ana | **[TEAM INPUT]** |
 | Renz Angelo S. Priela | **[TEAM INPUT]** |
-| **[TEAM INPUT]** | **[TEAM INPUT]** |
+| Jay Marion B. Ubante | **[TEAM INPUT]** |
+| Ydonna Pearl B. Quiaño | **[TEAM INPUT]** |

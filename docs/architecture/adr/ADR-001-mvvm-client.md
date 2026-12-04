@@ -4,7 +4,7 @@
 
 - **Status:** Accepted for meals and food search (release after 1.1.0). In progress for the other screens.
 - **Date:** 2026-12-03
-- **Deciders:** Team Apollo
+- **Deciders:** Team Batag
 
 ## Context
 

@@ -1,6 +1,6 @@
 # References (APA 7th edition)
 
-> **Rewrite: [documentation and testing member]**
+> **Rewrite: Jay Marion B. Ubante**
 
 Entries marked † were checked against the publisher's page on 2026-12-03, and their publication details are confirmed. Entries without the mark are well-known standard works. Check them against the course's preferred list before submitting.
 
