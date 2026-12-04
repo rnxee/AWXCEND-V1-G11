@@ -1,2 +1,2 @@
-Traceability: 39 requirements, 67 test cases (61 automated, 6 manual)
+Traceability: 40 requirements, 70 test cases (64 automated, 6 manual)
 All requirements trace to tests.

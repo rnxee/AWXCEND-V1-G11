@@ -86,8 +86,9 @@ def view(app) -> ft.Control:
         return ui.card(ft.Row([ft.Icon(icon, color=color), ft.Text(text, color=color, expand=True),
                                ft.Icon(ft.Icons.CHEVRON_RIGHT, color=ui.C.dim)]), padding=14, on_click=on_click)
 
-    from views import about, account, game
-    links = [link("Shop", ft.Icons.STOREFRONT, lambda e: app.open(game.shop), ui.C.gold),
+    from views import about, account, game, summary
+    links = [link("Summary", ft.Icons.INSIGHTS, lambda e: app.open(summary.view), ui.C.primary_bright),
+             link("Shop", ft.Icons.STOREFRONT, lambda e: app.open(game.shop), ui.C.gold),
              link("Collection", ft.Icons.DIAMOND_OUTLINED, lambda e: app.open(game.collection)),
              link("Leaderboard", ft.Icons.LEADERBOARD, lambda e: app.open(social.leaderboard)),
              link("AI coach", ft.Icons.AUTO_AWESOME, lambda e: app.open(coach.view))]

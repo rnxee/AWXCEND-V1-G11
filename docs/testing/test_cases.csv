@@ -60,6 +60,9 @@ TC-58,NFR-09,auto,Inspection by test,tests/test_meals_mvvm.py::test_cache_querie
 TC-59,NFR-11,auto,Error guessing,tests/test_offline.py::test_malformed_storage_starts_empty,Starts empty
 TC-60,NFR-11,auto,Error guessing,tests/test_meals_mvvm.py::test_a_damaged_cache_row_is_ignored,Damaged row ignored
 TC-61,NFR-13,auto,Static analysis,tools/check_layers.py,0 layer violations; ruff clean; CI green
+TC-62,FR-27,auto,Equivalence partitioning,tests/test_summary_mvvm.py::test_daily_totals_and_trends_come_from_the_logs,Per-day workouts/sets/volume/calories and 7-day totals match the logs
+TC-63,FR-27,auto,Error guessing,tests/test_summary_mvvm.py::test_empty_and_damaged_rows_do_not_break_the_summary,Damaged rows are skipped without an error
+TC-64,FR-27,auto,Error guessing,tests/test_summary_mvvm.py::test_viewmodel_keeps_workouts_when_meals_fail,Workouts still shown and the meal error explained
 MTC-01,FR-26,manual,Use case,docs/testing/test_report.md#mtc-01,Advice shown after accepting the AI notice
 MTC-02,NFR-06,manual,Inspection,docs/testing/test_report.md#mtc-02,All screens usable at 360 px; contrast 4.5:1
 MTC-03,NFR-07,manual,Boundary value,docs/testing/test_report.md#mtc-03,31st chat message within 60 s refused with HTTP 429
