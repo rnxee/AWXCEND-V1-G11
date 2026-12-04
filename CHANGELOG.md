@@ -7,19 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
 ### Added
+- About view (Profile → About AWXCEND) with the app name, release version, team and a bug-report link.
+- Summary view (Home or Profile → Summary): the last 7 days of workouts, active days, lifted volume
+  and average calories, with bar charts per day and a day-by-day table, all computed from the stored logs.
 - Error log file in the user data folder (`awxcend.log`, rotating at 1 MB), with network timeouts,
   connection failures and server errors written to it. No tokens or personal data are logged.
 - Data folder helper (`src/data/paths.py`): `FLET_APP_STORAGE_DATA` for packaged apps, else the OS's
   per-user data folder.
-- Coverage report (`pytest-cov`) in CI, and `ruff` linting in CI.
+- Food search: an async API client with a 10 s timeout and friendly messages for each failure, and a
+  SQLite cache that shows saved results with their "last updated" time when the search fails.
+- `supabase/schema.sql` and `supabase/seed.sql` (synthetic data only).
+- CI checks: ruff, pytest with coverage, the MVVM layer check (`tools/check_layers.py`) and the
+  requirement traceability check (`tools/trace_check.py`).
 - `LICENSE` (MIT) and this changelog.
 
 ### Changed
-- CI workflow renamed to `ci.yml`; it runs ruff, pytest with coverage, and the server rule tests.
-- `requirements.txt` and `pyproject.toml` pin exact versions, including `flet-desktop`, `flet-cli`,
-  `flet-charts`, `pytest-cov` and `ruff`.
-- Code style: `ruff check .` reports no problems.
+- Meals, workouts and social moved to MVVM: views draw state, ViewModels hold the rules, repositories
+  reach the data.
+- CI workflow renamed to `ci.yml`.
+- `requirements.txt` and `pyproject.toml` pin exact versions.
+- README rewritten with setup, run, test and build steps, architecture, data and privacy, credits,
+  the AI use disclosure and known limitations; docstrings on every public class and function.
 
 ### Removed
 - `.vscode/settings.json` from the repository (editor settings are personal).
@@ -67,7 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   food search and meal logging, Gymunnity feed and chat, friends and direct messages, leaderboards,
   AI coach, admin panel, and camera rep counting on desktop.
 
-[Unreleased]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.0.0...v1.0.1
