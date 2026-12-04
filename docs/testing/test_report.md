@@ -2,7 +2,7 @@
 
 ## 1 Test Plan
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 The plan follows the IEEE 829 / ISO/IEC/IEEE 29119-3 outline, shortened.
 
@@ -22,7 +22,7 @@ The plan follows the IEEE 829 / ISO/IEC/IEEE 29119-3 outline, shortened.
 
 ## 2 Test Design
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 ### 2.1 Black-box
 
@@ -89,7 +89,7 @@ The tests caught 5 of the 6 at first. The one that survived, a food whose nutrit
 
 ## 3 Manual System Test Cases
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 These run on the real backend with a test account. **Results are [TEAM INPUT]**: run each case, then fill in the Actual and Pass/Fail columns, with the tester's name and the date.
 
@@ -104,7 +104,7 @@ These run on the real backend with a test account. **Results are [TEAM INPUT]**:
 
 ## 4 User Acceptance Testing (UAT)
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 **Participants:** 3 real users, who must not be team members. **[TEAM INPUT]**: names or codes (U1–U3), ages 18+, and whether each one is a beginner or experienced.
 **Consent:** each participant signs a short consent form before the session. It says what is recorded (task success, time, comments, no video of faces) and that they may stop at any time.
@@ -132,7 +132,7 @@ These run on the real backend with a test account. **Results are [TEAM INPUT]**:
 
 ## 5 Automated Results
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 The run below is from 2026-12-03, on branch `docs/cs3110-manuscript`, on Windows 11 with Python 3.14.3. CI on Ubuntu runs the same checks on every push.
 
@@ -148,7 +148,7 @@ Raw outputs are in [`docs/evidence/`](../evidence/).
 
 ## 6 Defect Log
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 These defects were found during development and testing. They come from the commit history and the team's testing notes.
 
@@ -167,7 +167,7 @@ These defects were found during development and testing. They come from the comm
 
 ## 7 Summary Report
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 | Metric | Value |
 |---|---|
@@ -185,7 +185,7 @@ These defects were found during development and testing. They come from the comm
 
 ## 8 Traceability Check
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 `tools/trace_check.py` reads `requirements.csv` and `test_cases.csv`. It fails CI when any of the following happens:
 - a requirement has no test case;
@@ -202,7 +202,7 @@ All requirements trace to tests.
 
 ## Summary
 
-> **Rewrite: Ydonna Pearl B. Quiaño**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 - All 39 requirements trace to at least one test case, and the check runs in CI.
 - 197 client tests and 9 server rule tests pass.

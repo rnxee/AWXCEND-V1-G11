@@ -1,6 +1,6 @@
 # References (APA 7th edition)
 
-> **Rewrite: Jay Marion B. Ubante**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 Entries marked † were checked against the publisher's page on 2026-12-03, and their publication details are confirmed. Entries without the mark are well-known standard works. Check them against the course's preferred list before submitting.
 

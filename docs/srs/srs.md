@@ -107,7 +107,7 @@ The system has two parts (C4 context and container diagrams in Part II §3):
 
 ## 2 References
 
-> **Rewrite: Jay Marion B. Ubante**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 The full APA list is at the end of the manuscript ([`docs/references.md`](../references.md)). The key references:
 - ISO/IEC/IEEE 29148:2018 (requirements engineering);
@@ -357,7 +357,7 @@ ER diagram: [`docs/architecture/diagrams.md`](../architecture/diagrams.md#er-dia
 
 ## 4 Verification
 
-> **Rewrite: Jay Marion B. Ubante**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 Every requirement's verification method and test case IDs are listed below. The full test cases are in Part III and in `test_cases.csv`.
 
@@ -403,7 +403,7 @@ Every requirement's verification method and test case IDs are listed below. The 
 
 ### Appendix A — Requirements Traceability Matrix
 
-> **Rewrite: Jay Marion B. Ubante**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 The **Need** column gives the elicitation record or source. **Design** points to Part II. **Code** gives the main module.
 
@@ -439,7 +439,7 @@ The **Need** column gives the elicitation record or source. **Design** points to
 
 ### Appendix B — Assumptions and Dependencies
 
-> **Rewrite: Jay Marion B. Ubante**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 1. Supabase (free plan) stays available, and project `gwtdcxvfvnyfsvnbgneo` keeps its current limits.
 2. Players use Android 10 or newer, or Windows 10/11. The camera feature needs a webcam or a phone used as one.
@@ -449,7 +449,7 @@ The **Need** column gives the elicitation record or source. **Design** points to
 
 ### Appendix C — Open Issues and Self-Review
 
-> **Rewrite: Jay Marion B. Ubante**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 | # | Issue | Owner | Status |
 |---|---|---|---|

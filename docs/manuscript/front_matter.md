@@ -65,6 +65,6 @@ The team did the following without AI: the elicitation interviews and survey, th
 
 ## Acknowledgments
 
-> **Rewrite: Jay Marion B. Ubante**
+> **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 **[TEAM INPUT]**: thank the instructor, the testers and UAT participants (only with their permission), and anyone else who helped.
