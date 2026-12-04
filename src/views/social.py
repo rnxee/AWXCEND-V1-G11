@@ -8,6 +8,8 @@ import flet as ft
 
 import ui
 from api import ApiError
+from data.social_repository import SocialRepository
+from viewmodels.social_viewmodel import SocialViewModel
 
 log = logging.getLogger(__name__)
 
@@ -22,6 +24,15 @@ REPORT_ATTACHMENT_EXTENSIONS = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png"
                                 "webp": "image/webp", "pdf": "application/pdf"}
 MAX_REPORT_ATTACHMENTS = 5
 MAX_REPORT_ATTACHMENT_BYTES = 5 * 1024 * 1024
+
+
+def social_viewmodel(app) -> SocialViewModel:
+    """Return the app-scoped social ViewModel, lazily for view tests."""
+    vm = getattr(app, "social_vm", None)
+    if vm is None:
+        vm = SocialViewModel(SocialRepository(app.api))
+        app.social_vm = vm
+    return vm
 
 
 def too_long(text: str) -> str | None:
@@ -86,7 +97,7 @@ def report_dialog(app, user_id: str, username: str, message: dict | None = None,
 
         def work():
             try:
-                app.api.call("report-user", "POST", body)
+                social_viewmodel(app).request("report-user", "POST", body)
                 app.toast("Report sent. A moderator will review it.")
             except ApiError as ex:
                 app.toast(str(ex), error=True)
@@ -189,7 +200,7 @@ def comments_dialog(app, post: dict) -> None:
 
             def work():
                 try:
-                    app.api.call("post-comments", "POST", {"action": "react", "comment_id": comment["id"],
+                    social_viewmodel(app).request("post-comments", "POST", {"action": "react", "comment_id": comment["id"],
                                                              "reaction": reaction})
                 except ApiError as ex:
                     app.toast(str(ex), error=True)
@@ -218,7 +229,7 @@ def comments_dialog(app, post: dict) -> None:
 
             def work():
                 try:
-                    app.api.call("post-comments", "POST", {"action": "edit", "comment_id": comment["id"],
+                    social_viewmodel(app).request("post-comments", "POST", {"action": "edit", "comment_id": comment["id"],
                                                              "content": content})
                 except ApiError as ex:
                     app.toast(str(ex), error=True)
@@ -272,7 +283,7 @@ def comments_dialog(app, post: dict) -> None:
 
     def load():
         try:
-            comments = app.api.call("post-comments", params={"post_id": post["id"]}).get("comments", [])
+            comments = social_viewmodel(app).request("post-comments", params={"post_id": post["id"]}).get("comments", [])
         except ApiError as ex:
             comments_box.controls = [ui.error_box(str(ex), lambda: app.run(load))]
             app.page.update()
@@ -292,7 +303,7 @@ def comments_dialog(app, post: dict) -> None:
 
         def work():
             try:
-                app.api.call("post-comments", "POST", body)
+                social_viewmodel(app).request("post-comments", "POST", body)
             except ApiError as ex:
                 composer.value = content
                 app.toast(str(ex), error=True)
@@ -467,7 +478,7 @@ def feed(app) -> ft.Control:
 
     def load():
         try:
-            items = app.api.call("get-posts", params={"tab": state["tab"]}).get("posts", [])
+            items = social_viewmodel(app).request("get-posts", params={"tab": state["tab"]}).get("posts", [])
         except ApiError as ex:
             posts.controls = [ui.error_box(str(ex), lambda: app.run(load))]
             app.page.update()
@@ -512,7 +523,7 @@ def feed(app) -> ft.Control:
 
             def work():
                 try:
-                    app.api.call("delete-post", "POST", {"post_id": p["id"]})
+                    social_viewmodel(app).request("delete-post", "POST", {"post_id": p["id"]})
                     app.toast("Post deleted.")
                     load()
                 except ApiError as ex:
@@ -599,7 +610,7 @@ def new_post(app, tab: str, on_posted) -> None:
 
         def work():
             try:
-                res = app.api.call("create-post", "POST", body)
+                res = social_viewmodel(app).request("create-post", "POST", body)
             except ApiError as ex:
                 app.toast(str(ex), error=True)
                 return
@@ -688,7 +699,7 @@ def edit_post(app, post: dict, on_saved) -> None:
 
         def work():
             try:
-                app.api.call("edit-post", "POST", body)
+                social_viewmodel(app).request("edit-post", "POST", body)
             except ApiError as ex:
                 app.toast(str(ex), error=True)
                 return
@@ -710,7 +721,7 @@ def edit_post(app, post: dict, on_saved) -> None:
 def chat(app) -> ft.Control:
     def fetch(before):
         params = {"limit": 30, **({"before": before} if before else {})}
-        res = app.api.call("chat-history", params=params)
+        res = social_viewmodel(app).request("chat-history", params=params)
         return res.get("messages", []), res.get("has_more", False)
 
     def bubble(m):
@@ -733,9 +744,9 @@ def chat(app) -> ft.Control:
                                                     report_dialog(app, m["user_id"], m.get("username", ""), m, "chat")),
                                kind="text")]))
 
-    panel = chat_panel(app, fetch, lambda t: app.api.call("chat-send", "POST", {"message": t}), bubble, 5,
+    panel = chat_panel(app, fetch, lambda t: social_viewmodel(app).request("chat-send", "POST", {"message": t}), bubble, 5,
                        "Message the Gymunnity...", mine=lambda m: m.get("user_id") == app.api.user_id,
-                       change=lambda action, m, text: app.api.call(
+                       change=lambda action, m, text: social_viewmodel(app).request(
                            "chat-message", "POST", {"action": action, "id": m["id"], "message": text}))
     return ft.Container(panel, height=max(360, (app.page.height or 800) - 250))
 
@@ -749,7 +760,7 @@ def friends(app) -> ft.Control:
     def act(fn: str, body: dict, ok: str):
         def work():
             try:
-                app.api.call(fn, "POST", body)
+                social_viewmodel(app).request(fn, "POST", body)
                 app.toast(ok)
             except ApiError as ex:
                 app.toast(str(ex), error=True)
@@ -768,7 +779,7 @@ def friends(app) -> ft.Control:
 
     def load():
         try:
-            res = app.api.call("get-friends")
+            res = social_viewmodel(app).request("get-friends")
         except ApiError as ex:
             lists.controls = [ui.error_box(str(ex), lambda: app.run(load))]
             app.page.update()
@@ -818,7 +829,7 @@ def friends(app) -> ft.Control:
 
     def do_search_work(q):
         try:
-            found = app.api.call("search-users", params={"query": q}).get("results", [])
+            found = social_viewmodel(app).request("search-users", params={"query": q}).get("results", [])
         except ApiError as ex:
             results.controls = [ui.error_box(str(ex))]
             app.page.update()
@@ -853,7 +864,7 @@ def friends(app) -> ft.Control:
 def dm(app, friend: dict) -> ft.Control:
     def fetch(before):
         params = {"friend_id": friend["id"], "limit": 30, **({"before": before} if before else {})}
-        res = app.api.call("get-dm-history", params=params)
+        res = social_viewmodel(app).request("get-dm-history", params=params)
         return res.get("messages", []), res.get("has_more", False)
 
     def bubble(m):
@@ -869,10 +880,10 @@ def dm(app, friend: dict) -> ft.Control:
             tooltip=None if mine else "Tap to report")],
             alignment=ft.MainAxisAlignment.END if mine else ft.MainAxisAlignment.START)
 
-    panel = chat_panel(app, fetch, lambda t: app.api.call("send-dm", "POST", {"recipient_id": friend["id"], "message": t}),
+    panel = chat_panel(app, fetch, lambda t: social_viewmodel(app).request("send-dm", "POST", {"recipient_id": friend["id"], "message": t}),
                        bubble, 4, f"Message {friend['username']}...",
                        mine=lambda m: m.get("sender_id") == app.api.user_id,
-                       change=lambda action, m, text: app.api.call(
+                       change=lambda action, m, text: social_viewmodel(app).request(
                            "dm-message", "POST", {"action": action, "id": m["id"], "message": text}))
     head = ft.Row([ui.avatar(friend["username"], 36), ui.heading(friend["username"], 16)])
     return ui.screen("Messages", ft.Container(head, on_click=lambda e: open_profile(app, friend["id"])),
@@ -916,13 +927,13 @@ def leaderboard(app) -> ft.Control:
         state["req"] = req = state.get("req", 0) + 1  # a slower, older answer must not replace a newer pick
         try:
             if state["board"] == "xp":
-                board = app.api.call("leaderboard", params={"focus_type": state["path"]}) or []
+                board = social_viewmodel(app).request("leaderboard", params={"focus_type": state["path"]}) or []
                 drawn = [place(i, r.get("username"), ui.rank_text(r), f"{int(r.get('xp') or 0):,} XP",
                                r.get("username") == me_name) for i, r in enumerate(board, 1)] \
                     or [ui.empty("No one on this path yet.", ft.Icons.LEADERBOARD)]
             else:
                 rel = state["mode"] == "relative"
-                res = app.api.call("strength-leaderboard", params={"exercise": state["lift"], "mode": state["mode"]})
+                res = social_viewmodel(app).request("strength-leaderboard", params={"exercise": state["lift"], "mode": state["mode"]})
                 entries, own = res.get("entries", []), res.get("own")
                 drawn = [place(r["position"], r["username"], strength_detail(r), strength_value(r, rel),
                                r["username"] == me_name) for r in entries] \
