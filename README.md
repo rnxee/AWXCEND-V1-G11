@@ -234,6 +234,8 @@ No code snippets were copied from other projects.
 |---|---|---|
 | Claude (Anthropic), AI coding assistant | Helped write and debug code across the Python rebuild, including the MVVM refactors, the layer and traceability checks, offline sync and the build script | Every change went through a pull request reviewed by another member, with ruff, the layer check, the traceability check and the test suite passing in CI. Each member walks through the code they own in the demo video |
 | Claude (Anthropic) | Drafted this README and the user-facing documentation from the code, `pyproject.toml` and the course brief | The team checked each command on a clean computer and each fact against the code and the release |
+| Codex / AI coding assistant | Helped export `supabase/schema.sql` and `supabase/seed.sql` from the existing migrations and synthetic reference data. It also assisted with the workout and social repository/ViewModel refactors, tests, and documentation. | The team reviewed the generated SQL and code, confirmed that the seed contains synthetic data only, ran the test suite, Ruff, coverage, and server-rule tests, and verified that no secrets were included. |
+| Codex | AI-assisted repository audit against the CCCS 106 final-project rubric | The team verified the findings against the official project instructions, repository files, tests, and Git history before making changes. |
 
 ## Known limitations
 
