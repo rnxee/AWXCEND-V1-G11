@@ -171,7 +171,7 @@ flowchart LR
 
 ## Data and privacy
 
-**Where data is stored.** Accounts and records live in the team's Supabase project (`gwtdcxvfvnyfsvnbgneo`, free plan, region: **[fill in from Supabase → Project Settings → General]**). On the device, the app keeps an account-scoped offline copy of workouts, meals, routines and the training plan, the food-search cache (SQLite) and an error log (`awxcend.log`) in the user data folder: `FLET_APP_STORAGE_DATA` for packaged apps, else `%LOCALAPPDATA%\AWXCEND` on Windows.
+**Where data is stored.** Accounts and records live in the team's Supabase project (`gwtdcxvfvnyfsvnbgneo`, free plan, region: Asia Pacific (Seoul), `ap-northeast-2`). On the device, the app keeps an account-scoped offline copy of workouts, meals, routines and the training plan, the food-search cache (SQLite) and an error log (`awxcend.log`) in the user data folder: `FLET_APP_STORAGE_DATA` for packaged apps, else `%LOCALAPPDATA%\AWXCEND` on Windows.
 
 **Row Level Security.** RLS is on for every table. The app holds only the publishable key, which can't write any table directly: every write goes through an Edge Function that checks the signed-in user's token, the input limits and the player's sanctions. Private tables and database functions are closed to the public API. The secret (service-role) key exists only inside the Edge Functions and never in the app, the repository or the package.
 
