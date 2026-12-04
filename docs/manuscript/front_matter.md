@@ -15,6 +15,8 @@
 
 ## Abstract
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 Many beginners stop training because progress is hard to see. Fitness apps also tend to lose logged data when the gym's mobile signal drops. AWXCEND addresses both problems. It is a fitness and nutrition app for Android and Windows that works like a role-playing game: players log workouts and meals and earn experience, ranks and in-game gold for them. The app also provides a moderated community, GPS run tracking, and camera-based rep counting that runs on the device.
 
 This manuscript documents how the team specified, designed, verified and managed the system.
@@ -34,6 +36,8 @@ The manuscript closes with the system's privacy obligations under the Philippine
 
 ## Document Revision History
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 0.1 | **[TEAM INPUT]** (midterm) | **[TEAM INPUT]** | Midterm SRS draft |
@@ -45,6 +49,8 @@ The manuscript closes with the system's privacy obligations under the Philippine
 In Word, generate the table of contents from the headings: References → Table of Contents. Do not type it by hand.
 
 ## AI Use Disclosure
+
+> **Rewrite: Gelorenz D. Sta. Ana**
 
 The course allows AI tools if their use is disclosed, and every member must be able to explain the submitted work. Each use is listed below.
 
@@ -58,5 +64,7 @@ The course allows AI tools if their use is disclosed, and every member must be a
 The team did the following without AI: the elicitation interviews and survey, the manual system tests, user acceptance testing, the estimates, and the reflections in "Impact, Ethics, and Learning" §6.
 
 ## Acknowledgments
+
+> **Rewrite: [documentation and testing member]**
 
 **[TEAM INPUT]**: thank the instructor, the testers and UAT participants (only with their permission), and anyone else who helped.

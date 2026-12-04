@@ -1,5 +1,7 @@
 # ADR-002: Offline-first saves with idempotent request ids
 
+> **Rewrite: Renz Angelo S. Priela**
+
 - **Status:** Accepted (v1.1.0)
 - **Date:** 2026-10-25
 - **Deciders:** Team Apollo

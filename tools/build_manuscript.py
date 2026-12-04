@@ -15,7 +15,7 @@ from pathlib import Path
 
 import docx
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
@@ -161,6 +161,11 @@ def render(doc, path: Path, shift: int = 0, skip: tuple[str, ...] = (), only: tu
         if stripped.startswith("*Figure") and stripped.endswith("*"):
             par = doc.add_paragraph(style=style(doc, "Caption"))
             add_inline(par, stripped[1:-1])
+        elif stripped.startswith("> **Rewrite:"):
+            par = doc.add_paragraph()
+            run = par.add_run(stripped[4:-2])
+            run.bold = True
+            run.font.highlight_color = WD_COLOR_INDEX.YELLOW
         elif stripped.startswith(">"):
             par = doc.add_paragraph()
             add_inline(par, stripped.lstrip("> "))

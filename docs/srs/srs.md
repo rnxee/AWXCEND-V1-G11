@@ -10,6 +10,8 @@
 
 ## 1 Introduction
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 ### 1.1 Purpose
 
 This SRS states what AWXCEND must do and how well it must do it. It is written for the instructor, the team (Apollo), and the test users. Every requirement here has an ID, a fit criterion, and at least one test case. The machine-readable copies are [`docs/testing/requirements.csv`](../testing/requirements.csv) and [`docs/testing/test_cases.csv`](../testing/test_cases.csv). `tools/trace_check.py` checks that the two files agree.
@@ -105,6 +107,8 @@ The system has two parts (C4 context and container diagrams in Part II §3):
 
 ## 2 References
 
+> **Rewrite: [documentation and testing member]**
+
 The full APA list is at the end of the manuscript ([`docs/references.md`](../references.md)). The key references:
 - ISO/IEC/IEEE 29148:2018 (requirements engineering);
 - ISO/IEC 25010:2023 (product quality);
@@ -123,6 +127,8 @@ Priority uses **MoSCoW**: Must, Should, Could, Won't. *Source* names where the n
 - **TEAM:** team decision.
 
 ### 3.1 Functions
+
+> **Rewrite: Gelorenz D. Sta. Ana**
 
 #### 3.1.1 Requirements table
 
@@ -225,6 +231,8 @@ flowchart LR
 
 ### 3.2 Performance
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 | ID | Statement | Fit criterion | Verification |
 |---|---|---|---|
 | NFR-01 | A food search shall time out after 10 s (5 s connect) and show a plain message. | Message shown ≤ 10.5 s after the request | Test (TC-49) |
@@ -233,6 +241,8 @@ flowchart LR
 
 ### 3.3 Usability
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 | ID | Statement | Fit criterion | Verification |
 |---|---|---|---|
 | NFR-04 | Failures shall reach the player as readable messages, never raw errors. | 0 stack traces or HTTP bodies shown in the tested error paths | Test (TC-52, TC-53) |
@@ -240,6 +250,8 @@ flowchart LR
 | NFR-06 | Every screen shall be usable at 360 px width with text contrast ≥ 4.5:1 (WCAG 2.1 AA, 1.4.3). | Manual check of all screens at 360 px | Inspection (MTC-02) |
 
 ### 3.4 Interfaces
+
+> **Rewrite: Gelorenz D. Sta. Ana**
 
 - **User interface:**
   - The "System window" design (`src/ui.py`): a dark background, glass panels and chamfered buttons.
@@ -257,6 +269,8 @@ flowchart LR
   - No raw database access from the client: only the publishable key is shipped.
 
 ### 3.5 Logical Database Requirements (data dictionary)
+
+> **Rewrite: Renz Angelo S. Priela**
 
 The core tables, taken from `backend/supabase/migrations/20260926100000_baseline_schema.sql` and later migrations. All ids are `uuid`. FK means foreign key; unless stated otherwise, deleting a user cascades to that user's rows.
 
@@ -296,6 +310,8 @@ ER diagram: [`docs/architecture/diagrams.md`](../architecture/diagrams.md#er-dia
 
 ### 3.6 Design Constraints
 
+> **Rewrite: Renz Angelo S. Priela**
+
 1. **Write path:** all writes to player data go through Edge Functions. Direct table writes with the publishable key are refused (migration `20261016140000_close_direct_writes.sql`).
 2. **New database functions** must end with `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated`.
 3. **Client layering:** the client follows MVVM. Views may import only `viewmodels`, `ui` and `app_info`. `tools/check_layers.py` enforces this, and the screens written before the refactor are listed as debt (Part IV §4).
@@ -305,6 +321,8 @@ ER diagram: [`docs/architecture/diagrams.md`](../architecture/diagrams.md#er-dia
 7. **Tooling:** Python 3.12+, Flet 0.86.5, pinned dependencies (`requirements.txt`), ruff, pytest.
 
 ### 3.7 System Attributes (ISO/IEC 25010:2023)
+
+> **Rewrite: Renz Angelo S. Priela**
 
 | ID | Characteristic | Statement | Fit criterion | Verification |
 |---|---|---|---|---|
@@ -317,6 +335,8 @@ ER diagram: [`docs/architecture/diagrams.md`](../architecture/diagrams.md#er-dia
 | NFR-13 | Maintainability — modularity, testability | Lint, tests and layer check pass on every push. | CI green; 0 layer violations | Test (TC-61) |
 
 ### 3.8 Supporting Information
+
+> **Rewrite: Renz Angelo S. Priela**
 
 - **Glossary:** §1.4.
 - **Feature list:** `README.md`.
@@ -336,6 +356,8 @@ ER diagram: [`docs/architecture/diagrams.md`](../architecture/diagrams.md#er-dia
 | remove_friend, respond_friend_request | 60 / 600 s each |
 
 ## 4 Verification
+
+> **Rewrite: [documentation and testing member]**
 
 Every requirement's verification method and test case IDs are listed below. The full test cases are in Part III and in `test_cases.csv`.
 
@@ -381,6 +403,8 @@ Every requirement's verification method and test case IDs are listed below. The 
 
 ### Appendix A — Requirements Traceability Matrix
 
+> **Rewrite: [documentation and testing member]**
+
 The **Need** column gives the elicitation record or source. **Design** points to Part II. **Code** gives the main module.
 
 | Need | Req | Design | Code | Test | Status |
@@ -415,6 +439,8 @@ The **Need** column gives the elicitation record or source. **Design** points to
 
 ### Appendix B — Assumptions and Dependencies
 
+> **Rewrite: [documentation and testing member]**
+
 1. Supabase (free plan) stays available, and project `gwtdcxvfvnyfsvnbgneo` keeps its current limits.
 2. Players use Android 10 or newer, or Windows 10/11. The camera feature needs a webcam or a phone used as one.
 3. USDA FoodData Central and the AI endpoint are optional. The app works without them, with less coverage.
@@ -422,6 +448,8 @@ The **Need** column gives the elicitation record or source. **Design** points to
 5. Test users are adults who agree to take part in UAT.
 
 ### Appendix C — Open Issues and Self-Review
+
+> **Rewrite: [documentation and testing member]**
 
 | # | Issue | Owner | Status |
 |---|---|---|---|
@@ -433,6 +461,8 @@ The **Need** column gives the elicitation record or source. **Design** points to
 **Self-review checklist (29148 §5.2.5 characteristics):** ✔ each requirement is necessary, singular, verifiable and traceable; ✔ IDs are unique; ✔ there are no "and/or" or "etc." terms; ✔ every fit criterion is measurable. Reviewer: **[TEAM INPUT]**, date **[TEAM INPUT]**.
 
 ### Appendix D — Elicitation
+
+> **Rewrite: whoever ran each interview or survey**
 
 | ID | Technique | Date | Participants | Key findings → requirements |
 |---|---|---|---|---|

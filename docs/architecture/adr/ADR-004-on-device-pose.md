@@ -1,5 +1,7 @@
 # ADR-004: On-device pose estimation with pure rep counters
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 - **Status:** Accepted (v1.0.0)
 - **Deciders:** Team Apollo
 

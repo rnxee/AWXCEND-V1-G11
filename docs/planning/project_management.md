@@ -2,6 +2,8 @@
 
 ## 1 Release Plan
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 Versions follow Semantic Versioning 2.0.0. Changes are recorded in [`CHANGELOG.md`](../../CHANGELOG.md) in the Keep a Changelog format.
 
 | Release | Date | Content | Requirements |
@@ -21,6 +23,8 @@ Versions follow Semantic Versioning 2.0.0. Changes are recorded in [`CHANGELOG.m
 5. Create an annotated tag `v1.2.0` and publish the GitHub release with `SHA256SUMS`.
 
 ## 2 Estimates vs Actual
+
+> **Rewrite: Gelorenz D. Sta. Ana**
 
 The timeline below comes from the repository history. Each "actual" end date is the date of a tag or merge.
 
@@ -46,6 +50,8 @@ The timeline below comes from the repository history. Each "actual" end date is 
 
 ## 3 Risk Register and Review Log
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 Probability (P) and impact (I) are each rated 1–5. Exposure = P × I.
 
 | ID | Risk | P | I | Exp. | Response | Owner | Status |
@@ -68,6 +74,8 @@ Probability (P) and impact (I) are each rated 1–5. Exposure = P × I.
 | **[TEAM INPUT]** | Risk review | **[TEAM INPUT]** | |
 
 ## 4 Change Control and Technical Debt
+
+> **Rewrite: Gelorenz D. Sta. Ana**
 
 **Change control process**
 1. Every change starts from an issue or a requirement ID.
@@ -97,6 +105,8 @@ Probability (P) and impact (I) are each rated 1–5. Exposure = P × I.
 | TD-5 | Workout limits have no automated server test | `log-workout` | Regression risk | Extract the limits into `_shared` and add a Node test (MTC-06 meanwhile) |
 
 ## Summary
+
+> **Rewrite: Gelorenz D. Sta. Ana**
 
 AWXCEND shipped four releases in about seven weeks, with a fifth (v1.2.0) planned for the deadline.
 - Every change goes through a branch, a pull request and CI.

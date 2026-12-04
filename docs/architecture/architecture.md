@@ -2,6 +2,8 @@
 
 ## 1 Quality Attribute Scenarios
 
+> **Rewrite: Renz Angelo S. Priela**
+
 Each scenario has six parts (Bass, Clements & Kazman): source, stimulus, artifact, environment, response, and response measure. Each one traces to a requirement in Part I.
 
 | ID | Attribute (ISO/IEC 25010) | Source | Stimulus | Artifact | Environment | Response | Response measure | Req |
@@ -15,6 +17,8 @@ Each scenario has six parts (Bass, Clements & Kazman): source, stimulus, artifac
 | QAS-07 | Security — privacy | Player | Goes for a 5 km run | GPS tracker | Outdoors, Android | Only distance and time are stored | 0 coordinates in any table or request | NFR-12 |
 
 ## 2 Architectural Style Decision
+
+> **Rewrite: Renz Angelo S. Priela**
 
 ### 2.1 Decision matrix
 
@@ -44,6 +48,8 @@ ADRs use the Nygard (2011) format: context, decision, consequences. They are kep
 
 ## 3 Diagrams
 
+> **Rewrite: Renz Angelo S. Priela**
+
 All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub renders directly. The figures in the Word manuscript are rendered from the same sources with mermaid-cli (`docs/manuscript/figures/`), so the two never disagree.
 
 | Diagram | Purpose | Requirement(s) |
@@ -61,6 +67,8 @@ All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub r
 
 ## 4 Design Patterns
 
+> **Rewrite: Gelorenz D. Sta. Ana**
+
 | Pattern (GoF / architectural) | Where | Why |
 |---|---|---|
 | **Observer** (GoF) | `MealViewModel.subscribe(callback)`: the view registers `redraw`, and the ViewModel notifies after every state change | The ViewModel never imports Flet, and the view redraws only when state changes |
@@ -72,6 +80,8 @@ All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub r
 | **Command + idempotency key** | Offline queue entries carry a `request_id`; the server ignores a repeated id | Safe retries (FR-07) |
 
 ## 5 Contracts and Security
+
+> **Rewrite: Renz Angelo S. Priela**
 
 **Interface contracts (design by contract).** Each operation states what it needs (pre), what it promises (post), and what always stays true (invariant).
 
@@ -97,6 +107,8 @@ All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub r
 | Abuse / DoS | Per-user rate limits on every write function (Part I §3.8) |
 
 ## 6 Layer Check Output
+
+> **Rewrite: Gelorenz D. Sta. Ana**
 
 `tools/check_layers.py` enforces the MVVM allowed map below.
 
@@ -126,6 +138,8 @@ Both were fixed:
 After the fix the check reports 0 violations. The 16 older screens that still call `api` directly are recorded as technical debt (Part IV §4, TD-1). They are not hidden.
 
 ## Summary
+
+> **Rewrite: Renz Angelo S. Priela**
 
 AWXCEND uses a layered MVVM client over a serverless Supabase backend. The choice was driven by security and by testability without a UI.
 - All rules that matter for fairness and safety run on the server, behind RLS.

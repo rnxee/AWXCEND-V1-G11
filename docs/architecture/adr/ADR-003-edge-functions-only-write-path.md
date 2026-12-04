@@ -1,5 +1,7 @@
 # ADR-003: Edge Functions as the only write path, behind RLS and revoked grants
 
+> **Rewrite: Renz Angelo S. Priela**
+
 - **Status:** Accepted (2026-10-16)
 - **Deciders:** Team Apollo
 
