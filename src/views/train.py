@@ -1,12 +1,11 @@
-"""Train tab: Log Workout form, the XP result dialog, and the way into camera workouts."""
-import logging
+"""Train tab: a thin Flet form backed by the workout ViewModel."""
 
 import flet as ft
 
 import ui
 from api import ApiError
-
-log = logging.getLogger(__name__)
+from data.workout_repository import WorkoutRepository
+from viewmodels.workout_viewmodel import WorkoutViewModel
 
 # Must agree with public.exercises (name + metric_type) or log-workout rejects the save.
 EXERCISES = [
@@ -25,6 +24,20 @@ EXERCISES = [
 ]
 TIMED = {"cycling", "plank", "shadowboxing", "sideplank", "wallsit"}
 LBS_PER_KG = 2.20462
+
+
+def workout_viewmodel(app) -> WorkoutViewModel:
+    """Return the app-wide workout ViewModel, with a test-friendly lazy fallback."""
+    vm = getattr(app, "workout_vm", None)
+    if vm is None:
+        vm = WorkoutViewModel(
+            WorkoutRepository(app.api, getattr(app, "store", None),
+                              sync=getattr(app, "sync_pending", None),
+                              refresh=getattr(app, "load_me", None)),
+            exercises=dict(EXERCISES), timed=TIMED,
+        )
+        app.workout_vm = vm
+    return vm
 
 
 def show_result(app, res: dict) -> None:
@@ -55,40 +68,22 @@ def show_result(app, res: dict) -> None:
 
 def log_workout(app, payload: dict, on_done=None) -> None:
     """Save locally first, then let the durable sync queue try the server."""
+    vm = workout_viewmodel(app)
+
     def work():
-        if not app.api.user_id:
-            try:
-                res = app.api.call("log-workout", "POST", {**payload, "workout_source": "manual"})
-            except ApiError as ex:
-                app.toast(str(ex), error=True)
-                if on_done:
-                    on_done(False)
-                return
-            show_result(app, res)
-            if on_done:
-                on_done(True)
-            return
-        try:
-            local = app.store.add_workout({**payload, "workout_source": "manual"})
-        except Exception as ex:
-            log.exception("Saving a workout locally failed")
-            app.toast(f"Could not save this workout locally: {ex}", error=True)
+        result = vm.log({**payload, "workout_source": "manual"})
+        if not result.ok:
+            app.toast(result.message, error=True)
             if on_done:
                 on_done(False)
             return
-
-        app.sync_pending()
-        current = next((w for w in app.store.list_workouts() if w.get("local_id") == local["local_id"]), local)
-        if current.get("sync_status") != "synced":
-            message = "Workout saved on this device. It will sync when the connection returns."
-            if current.get("sync_error"):
-                message += f" ({current['sync_error']})"
-            app.toast(message, error=False)
+        if result.status == "local":
+            app.toast(result.message)
             if on_done:
                 on_done(True)
             return
         try:
-            show_result(app, current)
+            show_result(app, result.data)
         except ApiError as ex:
             app.toast(str(ex), error=True)
         if on_done:
@@ -112,6 +107,7 @@ def open_camera(app) -> None:
 
 
 def view(app) -> ft.Control:
+    vm = workout_viewmodel(app)
     state = {"unit": "kg"}
     exercise = ui.dropdown("Exercise", EXERCISES, "benchpress", enable_filter=True, editable=True, expand=True)
     sets = ui.number_field("Sets", 3, expand=True)
@@ -135,28 +131,11 @@ def view(app) -> ft.Control:
     exercise.on_select = on_exercise
 
     def submit(e):
-        ex = exercise.value
-        if ex not in dict(EXERCISES):
-            app.toast("Pick an exercise from the list.", error=True)
+        payload, error = vm.prepare_log(exercise.value, sets.value, reps.value, weight.value,
+                                        state["unit"], minutes.value, seconds.value)
+        if error:
+            app.toast(error, error=True)
             return
-        if ex in TIMED:
-            total = int(minutes.value or 0) * 60 + int(seconds.value or 0)
-            if not 1 <= total <= 21600:
-                app.toast("Duration must be between 1 second and 6 hours.", error=True)
-                return
-            payload = {"exercise": ex, "duration_seconds": total}
-        else:
-            s, r = int(sets.value or 0), int(reps.value or 0)
-            if not (1 <= s <= 20 and 1 <= r <= 300):
-                app.toast("Sets must be 1-20 and reps 1-300.", error=True)
-                return
-            w = float(weight.value) if weight.value else None
-            if w is not None and state["unit"] == "lbs":
-                w = round(w / LBS_PER_KG, 2)
-            if w is not None and not 0 <= w <= 500:
-                app.toast("Weight must be 0-500 kg.", error=True)
-                return
-            payload = {"exercise": ex, "sets": s, "reps": r, "weight_kg": w}
         save.disabled = True
         app.page.update()
 

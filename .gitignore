@@ -31,6 +31,8 @@ dist/
 *.apk
 *.ipa
 .flet/
+.egg-info/
+*.egg-info/
 
 # 4. Environment Variables & Credentials
 .env

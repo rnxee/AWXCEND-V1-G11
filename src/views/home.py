@@ -5,7 +5,8 @@ import flet as ft
 
 import ui
 from api import ApiError
-from views.train import EXERCISES
+from viewmodels.workout_viewmodel import WorkoutViewModel
+from views.train import EXERCISES, workout_viewmodel
 
 NAMES = dict(EXERCISES)
 
@@ -40,31 +41,22 @@ def sync_label(record: dict) -> str:
 
 
 def deletable(w: dict, now: datetime | None = None) -> bool:
-    """What delete-workout accepts: a hand-logged workout from the last 24 hours (the server also
-    refuses mission/dungeon sets and anything from before a path change, and says why)."""
-    if w.get("workout_source") != "manual" or not w.get("id"):
-        return False
-    t = ui.parse_time(w.get("logged_at"))
-    return t is not None and (now or datetime.now(UTC)) - t < timedelta(hours=24)
+    """What delete-workout accepts: a hand-logged workout from the last 24 hours."""
+    return WorkoutViewModel.can_delete(w, now)
 
 
 def confirm_delete_workout(app, w: dict, after) -> None:
+    vm = workout_viewmodel(app)
+
     def go(e):
         app.close_dialog()
 
         def work():
-            if w.get("sync_status") != "synced" and w.get("local_id"):
-                if app.store.delete_workout(w["local_id"]):
-                    app.toast("Local workout deleted.")
-                    after()
+            result = vm.delete(w)
+            if not result.ok:
+                app.toast(result.message, error=True)
                 return
-            try:
-                res = app.api.call("delete-workout", "POST", {"workout_log_id": w["id"]})
-                app.load_me()
-            except ApiError as ex:
-                app.toast(str(ex), error=True)
-                return
-            app.toast(f"Workout deleted · −{res.get('xp_removed', 0)} XP")
+            app.toast(result.message)
             after()
         app.run(work)
     app.page.show_dialog(ft.AlertDialog(
@@ -82,31 +74,25 @@ def edit_workout(app, w: dict, after) -> None:
     reps = ui.number_field("Reps", w.get("reps") or "", expand=True)
     weight = ui.number_field("Weight (kg)", f"{w['weight_kg']:g}" if w.get("weight_kg") else "", decimals=True, expand=True)
     seconds = ui.number_field("Time (seconds)", w.get("duration_seconds") or "")
+    vm = workout_viewmodel(app)
 
     def save(e):
-        body = {"workout_log_id": w["id"]}
-        if timed:
-            body["duration_seconds"] = int(seconds.value or 0)
-        else:
-            body.update(sets=int(sets.value or 0), reps=int(reps.value or 0),
-                        weight_kg=float(weight.value) if weight.value else None)
+        updates, error = vm.prepare_edit(w, sets.value, reps.value, weight.value, seconds.value)
+        if error:
+            app.toast(error, error=True)
+            return
         app.close_dialog()
 
         def work():
-            if w.get("sync_status") != "synced" and w.get("local_id"):
-                updated = app.store.edit_workout(
-                    w["local_id"], {k: v for k, v in body.items() if k != "workout_log_id"})
-                if updated:
-                    app.toast("Workout updated on this device; it will sync when online.")
-                    after()
+            result = vm.edit(w, updates)
+            if not result.ok:
+                app.toast(result.message, error=True)
                 return
-            try:
-                res = app.api.call("edit-workout", "POST", body)
-                app.load_me()
-            except ApiError as ex:
-                app.toast(str(ex), error=True)
-                return
-            app.toast(f"Workout updated · {res.get('previous_xp', 0)} → {res.get('xp_earned', 0)} XP")
+            if result.status == "online":
+                app.toast(f"Workout updated · {result.data.get('previous_xp', 0)} → "
+                          f"{result.data.get('xp_earned', 0)} XP")
+            else:
+                app.toast(result.message)
             after()
         app.run(work)
     app.page.show_dialog(ft.AlertDialog(
