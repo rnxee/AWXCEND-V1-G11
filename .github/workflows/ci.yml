@@ -22,6 +22,10 @@ jobs:
           pytest==9.0.3 pytest-cov==7.1.0 ruff==0.16.9
       - name: Lint
         run: ruff check .
+      - name: MVVM layer check
+        run: python tools/check_layers.py
+      - name: Requirement traceability check
+        run: python tools/trace_check.py
       - name: Tests with coverage
         run: python -m pytest -q --cov --cov-report=term-missing
       - name: Server rule tests

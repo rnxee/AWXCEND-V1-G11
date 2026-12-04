@@ -7,8 +7,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from api import ApiError
-from services.food_api import FoodApiError
+from data.food_cache import FoodCache
+from data.meal_repository import MealRepository
+from data.meal_repository import RepositoryError as ApiError
+from data.paths import data_dir
+from services.food_api import FoodApiClient, FoodApiError
 
 PERIODS = ["Breakfast", "Lunch", "Dinner", "Snack"]
 MACROS = ("calories", "protein", "carbs", "fat", "fiber", "sugar")
@@ -194,3 +197,9 @@ class MealViewModel:
             return False, str(ex)
         self.load()
         return True, message
+
+
+def create_meal_viewmodel(app) -> "MealViewModel":
+    """Wire a MealViewModel to the app's backend client, offline store and the local food cache."""
+    repo = MealRepository(app.api, getattr(app, "store", None), getattr(app, "sync_pending", None))
+    return MealViewModel(repo, FoodApiClient.for_api(app.api), lambda: FoodCache(data_dir() / "food_cache.db"))

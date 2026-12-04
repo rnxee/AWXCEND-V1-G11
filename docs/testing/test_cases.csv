@@ -1,0 +1,68 @@
+tc_id,requirement,kind,technique,reference,expected
+TC-01,FR-01,auto,Equivalence partitioning,tests/test_legal.py::test_signing_up_sends_age_and_the_accepted_versions,Sign-up request carries the age and the accepted document versions
+TC-02,FR-01,auto,Boundary value,tests/test_legal.py::test_under_18_is_refused_before_any_account_is_made,Age 17 is refused before any account is created
+TC-03,FR-02,auto,State transition,tests/test_api.py::test_call_sends_bearer_and_refreshes_once_on_401,One refresh then the request is repeated
+TC-04,FR-02,auto,State transition,tests/test_api.py::test_failed_refresh_signs_out,Session cleared after a failed refresh
+TC-05,FR-03,auto,Equivalence partitioning,tests/test_api.py::test_recover_with_the_emailed_link,Recovery link accepted
+TC-06,FR-03,auto,Error guessing,tests/test_api.py::test_recover_says_when_the_link_has_expired,Expired link message shown
+TC-07,FR-04,auto,Decision table,tests/test_api.py::test_a_banned_player_is_signed_out_with_the_reason,Signed out and ban reason shown
+TC-08,FR-05,auto,Equivalence partitioning,tests/test_features.py::test_routine_payload,Routine payload has the right sets and reps
+TC-09,FR-05,auto,Equivalence partitioning,tests/test_features.py::test_a_timed_routine_exercise_logs_its_total_time,Timed exercise logs a duration
+TC-10,NFR-07,auto,Equivalence partitioning,backend/supabase/functions/_shared/validation.test.ts,Server input cleaning drops invisible and direction characters
+TC-11,FR-06,auto,Boundary value,tests/test_features.py::test_which_workouts_can_be_deleted,Only own hand-logged workouts under 24 h are deletable
+TC-12,FR-06,auto,Use case,tests/test_features.py::test_editing_and_deleting_your_own_workout_and_meal,Edit and delete reach the server
+TC-13,FR-07,auto,State transition,tests/test_offline.py::test_sync_keeps_failed_records_and_retries_without_duplicates,Failed uploads stay queued and are not duplicated
+TC-14,FR-07,auto,Error guessing,tests/test_offline.py::test_lost_response_reuses_the_same_request_id_on_retry,Same request id on retry
+TC-15,FR-07,auto,State transition,tests/test_offline.py::test_retry_backoff_is_respected_unless_manually_forced,Backoff respected
+TC-16,FR-08,auto,Use case,tests/test_meals_mvvm.py::test_a_good_search_is_cached_and_a_failed_one_shows_the_cache_with_its_age,Cached results shown with their age
+TC-17,FR-08,auto,Error guessing,tests/test_meals_mvvm.py::test_a_failed_search_with_nothing_saved_explains_both,Message names the failure and the missing cache
+TC-18,FR-08,auto,Boundary value,tests/test_meals_mvvm.py::test_too_short_a_search_is_refused_without_calling_the_api,One-character query never calls the API
+TC-19,FR-09,auto,Boundary value,tests/test_meals_mvvm.py::test_amount_validation,"0, 5001 and text refused; 1 and 5000 accepted"
+TC-20,FR-09,auto,Equivalence partitioning,tests/test_meals_mvvm.py::test_an_invalid_amount_never_reaches_the_repository,Invalid amount not sent
+TC-21,FR-10,auto,Equivalence partitioning,tests/test_meals_mvvm.py::test_today_totals_are_derived_from_todays_logs_only,Yesterday's meals excluded from totals
+TC-22,FR-11,auto,Decision table,tests/test_meals_mvvm.py::test_repository_edits_and_deletes_on_the_server_or_on_this_device,Local or server path chosen by sync status
+TC-23,FR-11,auto,Error guessing,tests/test_meals_mvvm.py::test_a_local_meal_that_disappeared_says_so,Missing local meal explained
+TC-24,FR-12,auto,State transition,tests/test_counters.py::test_squat_counts_full_reps,Full squats counted
+TC-25,FR-12,auto,Boundary value,tests/test_counters.py::test_half_squat_does_not_count_and_says_why,Half squat not counted with a reason
+TC-26,FR-12,auto,Use case,tests/test_replay.py::test_real_recorded_sets_count_what_was_actually_done,Recorded real sets give the true counts
+TC-27,FR-13,auto,Equivalence partitioning,tests/test_gps.py::test_weak_or_unreported_accuracy_is_ignored,Fixes worse than 30 m ignored
+TC-28,FR-13,auto,Use case,tests/test_run.py::test_a_walk_is_measured_and_logged_with_distance_and_time,One workout with distance and time only
+TC-29,FR-13,auto,Boundary value,tests/test_run.py::test_a_run_under_100_m_is_not_logged,Under 100 m not logged
+TC-30,FR-14,auto,State transition,tests/test_run.py::test_first_run_asks_for_the_gps_notice_and_remembers,Notice shown once then remembered
+TC-31,FR-14,auto,Decision table,tests/test_run.py::test_without_location_permission_nothing_starts,No tracking without permission
+TC-32,FR-15,auto,Boundary value,tests/test_ui.py::test_chat_word_limit,101 words refused
+TC-33,FR-15,auto,Boundary value,tests/test_features.py::test_the_edit_button_is_only_offered_for_15_minutes,Edit offered only within 15 minutes
+TC-34,FR-16,auto,Use case,tests/test_features.py::test_new_post_appends_multiple_photo_picks_and_sends_all_images,All picked photos sent
+TC-35,FR-16,auto,Use case,tests/test_features.py::test_editing_a_post_keeps_the_post_id_and_selected_images,Post id and images kept
+TC-36,FR-17,auto,Use case,tests/test_features.py::test_outgoing_friend_requests_can_be_cancelled,Request cancelled
+TC-37,FR-18,auto,Equivalence partitioning,tests/test_features.py::test_problem_reports_include_an_attachment_list_and_allow_only_known_types,Unknown file types refused
+TC-38,FR-19,auto,Decision table,tests/test_features.py::test_sanction_durations_and_preview,Durations and end dates correct
+TC-39,FR-19,auto,Use case,tests/test_features.py::test_sanctioning_from_a_report_sends_what_the_moderator_chose,Chosen sanction sent
+TC-40,FR-19,auto,Decision table,backend/supabase/functions/_shared/sanctionRules.test.ts,Sanction rules allow and refuse correctly
+TC-41,FR-20,auto,Decision table,tests/test_features.py::test_admin_sections_follow_the_server_permissions,Sections match permissions
+TC-42,FR-21,auto,State transition,tests/test_legal.py::test_accepting_updated_terms_records_them,Acceptance recorded
+TC-43,FR-21,auto,State transition,tests/test_legal.py::test_declining_updated_terms_signs_out,Declining signs out
+TC-44,FR-22,auto,Use case,tests/test_features.py::test_a_deleted_account_is_signed_out,Signed out after deletion
+TC-45,FR-23,auto,Use case,tests/test_game.py::test_a_mission_is_played_with_manual_sets,Mission accepts manual sets
+TC-46,FR-23,auto,Error guessing,tests/test_game.py::test_buying_sends_a_fresh_request_id_each_time,New request id per purchase
+TC-47,FR-24,auto,Equivalence partitioning,tests/test_features.py::test_strength_board_lines,Board lines formatted
+TC-48,FR-25,auto,Equivalence partitioning,tests/test_about.py::test_version_matches_pyproject,About version equals pyproject version
+TC-49,NFR-01,auto,Error guessing,tests/test_meals_mvvm.py::test_no_internet_and_timeouts,Timeout and offline messages
+TC-50,NFR-02,auto,Error guessing,tests/test_api.py::test_a_slow_call_gets_its_own_timeout_and_says_so,Timeout message
+TC-51,NFR-03,auto,Use case,tests/test_stream.py::test_slow_processing_stays_on_the_newest_frame,Newest frame processed
+TC-52,NFR-04,auto,Error guessing,tests/test_api.py::test_errors_become_readable_messages,Readable messages
+TC-53,NFR-04,auto,Error guessing,tests/test_api.py::test_network_failure_is_a_friendly_error,Friendly network error
+TC-54,NFR-05,auto,State transition,tests/test_ui.py::test_system_back_pops_a_subscreen_and_exits_only_at_main_root,Back pops sub-screen first
+TC-55,NFR-05,auto,Use case,tests/test_ui.py::test_text_fields_accept_typing,Typing accepted
+TC-56,NFR-07,auto,Boundary value,backend/supabase/functions/_shared/messageRules.test.ts,Message rules enforce limits on the server
+TC-57,NFR-08,auto,Error guessing,tests/test_logging.py::test_network_and_server_failures_are_logged_without_tokens,No token in the log
+TC-58,NFR-09,auto,Inspection by test,tests/test_meals_mvvm.py::test_cache_queries_are_parameterized,Placeholders used
+TC-59,NFR-11,auto,Error guessing,tests/test_offline.py::test_malformed_storage_starts_empty,Starts empty
+TC-60,NFR-11,auto,Error guessing,tests/test_meals_mvvm.py::test_a_damaged_cache_row_is_ignored,Damaged row ignored
+TC-61,NFR-13,auto,Static analysis,tools/check_layers.py,0 layer violations; ruff clean; CI green
+MTC-01,FR-26,manual,Use case,docs/testing/test_report.md#mtc-01,Advice shown after accepting the AI notice
+MTC-02,NFR-06,manual,Inspection,docs/testing/test_report.md#mtc-02,All screens usable at 360 px; contrast 4.5:1
+MTC-03,NFR-07,manual,Boundary value,docs/testing/test_report.md#mtc-03,31st chat message within 60 s refused with HTTP 429
+MTC-04,NFR-10,manual,Inspection,docs/testing/test_report.md#mtc-04,Direct table write with the publishable key refused
+MTC-05,NFR-12,manual,Inspection,docs/testing/test_report.md#mtc-05,No route or video in network traffic or tables
+MTC-06,FR-05,manual,Boundary value,docs/testing/test_report.md#mtc-06,sets 21 / reps 301 / duration 21601 refused with HTTP 400; 20 / 300 / 21600 accepted

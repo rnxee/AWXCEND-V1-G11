@@ -10,6 +10,10 @@ from typing import Any
 
 from api import ApiError
 
+# The error the data layer raises when the server refuses or can't be reached. ViewModels catch this name,
+# so they never import the backend client themselves.
+RepositoryError = ApiError
+
 NO_LOCAL_MEALS = "No meals are saved on this device yet. Connect to load your meal history."
 
 

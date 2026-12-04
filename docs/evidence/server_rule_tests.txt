@@ -1,0 +1,17 @@
+✔ comment text is trimmed and bounded (1.688ms)
+✔ reaction values are an explicit allow-list (0.2662ms)
+✔ edits are allowed for 15 minutes, with or without a time zone on the stored time (1.2425ms)
+✔ message text rules (1.2283ms)
+✔ end times: units, month-end clamping, until, permanent and bad input (3.6666ms)
+✔ who may sanction and lift (0.3535ms)
+✔ what the player reads (20.9728ms)
+✔ cleanText drops invisible and direction characters, keeps real text (2.0808ms)
+✔ wordCount (0.3659ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2201.1546
