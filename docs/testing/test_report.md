@@ -73,12 +73,15 @@ Tests: TC-22 (R1, R3), TC-23 (R2).
 | `services/food_api.py` | 51 | 92 % |
 | `data/food_cache.py` | 29 | 100 % |
 | `data/meal_repository.py` | 55 | 90 % |
+| `viewmodels/summary_viewmodel.py` | 74 | 96 % |
+| `viewmodels/workout_viewmodel.py` | 164 | 74 % |
+| `data/workout_repository.py` | 50 | 79 % |
 | `pose/counters.py` | 165 | 97 % |
 | `gps.py` | 33 | 100 % |
 | `api.py` | 145 | 88 % |
-| **Whole client** (`src/`, camera I/O files omitted) | 3 866 | **56 %** |
+| **Whole client** (`src/`, camera I/O files omitted) | 4 183 | **59 %** |
 
-The new layers (ViewModel, services, data) are at 90 % or above. Whole-client coverage is held down by the older screens that still mix drawing with logic (`admin.py` 11 %, `profile.py` 12 %, `coach.py` 0 %). Moving them to MVVM (TD-1) is how coverage will rise.
+The meals and summary layers are at 90 % or above; the workout ViewModel and repository are at 74–79 %. Whole-client coverage is held down by the older screens that still mix drawing with logic (`admin.py` 11 %, `profile.py` 12 %, `coach.py` 0 %). Moving them to MVVM (TD-1) is how coverage will rise.
 
 **Mutation check (meals).** Six faults were planted by hand in the meal code, for example:
 - `<=` changed to `<` at the 5000 g edge;
@@ -139,10 +142,10 @@ The run below is from 2026-12-03, on branch `docs/cs3110-manuscript`, on Windows
 | Check | Command | Result |
 |---|---|---|
 | Lint | `ruff check .` | All checks passed |
-| Unit and integration tests | `py -m pytest -q --cov` | **197 passed**, 0 failed (145 test functions, some parametrised) |
+| Unit and integration tests | `py -m pytest -q --cov` | **207 passed**, 0 failed (155 test functions, some parametrised) |
 | Server rule tests | `node --test backend/supabase/functions/_shared/*.test.ts` | **9 passed**, 0 failed |
 | Layer check | `py tools/check_layers.py` | 0 violations, 16 legacy imports recorded |
-| Traceability | `py tools/trace_check.py` | 39 requirements → 67 test cases; all trace |
+| Traceability | `py tools/trace_check.py` | 40 requirements → 70 test cases; all trace |
 
 Raw outputs are in [`docs/evidence/`](../evidence/).
 
@@ -171,9 +174,9 @@ These defects were found during development and testing. They come from the comm
 
 | Metric | Value |
 |---|---|
-| Requirements | 39 (26 functional, 13 non-functional) |
-| Test cases | 67: 61 automated, 6 manual |
-| Automated pass rate | 100 % (197 + 9 tests) |
+| Requirements | 40 (27 functional, 13 non-functional) |
+| Test cases | 70: 64 automated, 6 manual |
+| Automated pass rate | 100 % (207 + 9 tests) |
 | Manual system tests run | **[TEAM INPUT]** / 6 |
 | UAT | **[TEAM INPUT]** |
 | Defects | 10 found, 8 closed, 1 accepted, 1 open (Low); 0 open Critical/High |
@@ -196,7 +199,7 @@ These defects were found during development and testing. They come from the comm
 Output:
 
 ```
-Traceability: 39 requirements, 67 test cases (61 automated, 6 manual)
+Traceability: 40 requirements, 70 test cases (64 automated, 6 manual)
 All requirements trace to tests.
 ```
 
@@ -204,8 +207,8 @@ All requirements trace to tests.
 
 > **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
-- All 39 requirements trace to at least one test case, and the check runs in CI.
-- 197 client tests and 9 server rule tests pass.
+- All 40 requirements trace to at least one test case, and the check runs in CI.
+- 207 client tests and 9 server rule tests pass.
 - The layers that were refactored to MVVM are covered at 90 % or above.
 - Ten real defects are logged; none of the open ones is Critical or High.
 - Two pieces are still needed before the testing part is complete: the six manual system tests and the UAT with three real users. Both need the team.

@@ -160,6 +160,7 @@ Priority uses **MoSCoW**: Must, Should, Could, Won't. *Source* names where the n
 | FR-24 | The system shall show relative-strength board lines for players who opted in. | Motivation with privacy | WEB | Could | Only opted-in players listed | Test | Implemented |
 | FR-25 | The About screen shall show the app name, the release version (equal to the packaged version), the team and a bug-report link. | Support and release identity (CCCS 106) | TEAM | Must | About version == `pyproject.toml` version | Test | Implemented |
 | FR-26 | After the player accepts the AI notice, the AI coach shall give advice based on recent training and meals. | Guidance for beginners | E-1 | Could | Advice appears within 30 s after acceptance; no advice before | Demonstration | Implemented |
+| FR-27 | The Summary screen shall show, for the last 7 days, the workouts, sets, lifted volume and calories per day, computed from the player's stored workout and meal logs, as charts and a table. | Progress at a glance (CCCS 106 R7) | TEAM | Must | Totals equal the sums of the logs for each day; a damaged row or a failed meal load never stops the screen | Test | Implemented |
 
 #### 3.1.2 Use case specifications
 
@@ -389,6 +390,7 @@ Every requirement's verification method and test case IDs are listed below. The 
 | FR-24 | Test | TC-47 |
 | FR-25 | Test | TC-48 |
 | FR-26 | Demonstration | MTC-01 |
+| FR-27 | Test | TC-62, TC-63, TC-64 |
 | NFR-01 – NFR-05 | Test | TC-49 – TC-55 |
 | NFR-06 | Inspection | MTC-02 |
 | NFR-07 | Test, Inspection | TC-10, TC-56, MTC-03 |
@@ -435,6 +437,7 @@ The **Need** column gives the elicitation record or source. **Design** points to
 | WEB | FR-24 | — | `src/views/profile.py` | TC-47 | Pass |
 | TEAM | FR-25 | — | `src/app_info.py`, `src/views/about.py` | TC-48 | Pass |
 | E-1 | FR-26 | — | `src/views/coach.py`, fn `get-suggestions` | MTC-01 | Manual pending |
+| TEAM | FR-27 | — | `src/viewmodels/summary_viewmodel.py`, `src/views/summary.py` | TC-62–TC-64 | Pass |
 | — | NFR-01–13 | Part II §1 (QAS) | see `requirements.csv` | TC-49–TC-61, MTC-02–05 | Pass / manual pending |
 
 ### Appendix B — Assumptions and Dependencies
