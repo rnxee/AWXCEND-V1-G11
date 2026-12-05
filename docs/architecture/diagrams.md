@@ -38,7 +38,7 @@ flowchart TB
   end
   subgraph Supabase
     auth[Auth<br/>JWT 1 h + refresh rotation]
-    fn[66 Edge Functions<br/>Deno / TypeScript]
+    fn[67 Edge Functions<br/>Deno / TypeScript]
     db[(Postgres<br/>65 tables, RLS)]
     st[(Storage<br/>post and report images)]
   end
@@ -163,7 +163,7 @@ flowchart TD
   kind -- restrict --> priv[Choose privileges: post, chat, DM, friends, report] --> dur
   dur[Choose duration and reason] --> preview[Preview: ends on ...]
   preview --> confirm[Confirm]
-  confirm --> may{Server: actor may sanction target?<br/>admins never; moderators only by admins}
+  confirm --> may{Server: actor may sanction target?<br/>admins cannot be sanctioned; only admins may sanction moderators}
   may -- no --> refused[Show refusal reason] --> e
   may -- yes --> server[Store sanction, resolve report, write audit log]
   server --> e
@@ -181,9 +181,12 @@ sequenceDiagram
   participant F as log-workout (Edge Function)
   participant D as Postgres
   P->>V: enter sets, reps, weight
-  V->>S: add_workout(payload)
-  S-->>V: local record + request_id
-  V->>A: call("log-workout", payload, request_id)
+  V->>VM: prepare_log(form values)
+  VM-->>V: validated payload or field error
+  V->>R: add(payload)
+  R->>S: add_workout(payload)
+  S-->>R: local record + client_request_id
+  R->>A: call("log-workout", payload + client_request_id)
   alt online
     A->>F: POST + Bearer JWT
     F->>F: auth, ban check, rate limit, validate
@@ -194,9 +197,10 @@ sequenceDiagram
     V->>S: mark synced
     V-->>P: "+XP"
   else no connection
-    A-->>V: ApiError("No internet connection.")
+    A-->>R: ApiError("No internet connection.")
+    R-->>V: local / pending result
     V-->>P: "saved locally · pending sync"
-    Note over S: Home retries later with backoff (5 s doubling, at most 1280 s), same request_id
+  Note over S: Home retries later with backoff (5 s doubling, capped at 3600 s), same client_request_id
   end
 ```
 *Figure 8. Sequence: log a workout (FR-05, FR-07).*
@@ -296,5 +300,12 @@ erDiagram
     uuid user_id FK
     text kind
     timestamptz ends_at }
+  OFFLINE_SYNC_OPERATIONS {
+    uuid id PK
+    uuid user_id FK
+    text request_id
+    text operation
+    jsonb response }
+  USERS ||--o{ OFFLINE_SYNC_OPERATIONS : queues
 ```
 *Figure 11. Entity–relationship diagram of the core tables.*
