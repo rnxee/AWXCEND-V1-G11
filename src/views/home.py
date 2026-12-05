@@ -146,12 +146,13 @@ def view(app) -> ft.Control:
                                           text_align=ft.TextAlign.CENTER)],
                                  horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                                  alignment=ft.MainAxisAlignment.CENTER, spacing=8),
-                       padding=10, on_click=on_click, col={"xs": 4, "md": 2.4}, height=104,
+                       padding=10, on_click=on_click, col={"xs": 4, "md": 2}, height=104,
                        alignment=ft.Alignment.CENTER, accent=color)
 
     from views import (  # local: avoids import cycles between screens
         coach,
         social,
+        summary,
         train,
     )
     actions = ft.ResponsiveRow([
@@ -160,6 +161,7 @@ def view(app) -> ft.Control:
         action("Log meal", ft.Icons.RESTAURANT, ui.C.food, lambda e: app.go("food")),
         action("AI coach", ft.Icons.AUTO_AWESOME, ui.C.accent, lambda e: app.open(coach.view)),
         action("Leaderboard", ft.Icons.LEADERBOARD, ui.C.gold, lambda e: app.open(social.leaderboard)),
+        action("Summary", ft.Icons.INSIGHTS, ui.C.primary_bright, lambda e: app.open(summary.view)),
     ], spacing=10, run_spacing=10)
 
     recent = me.get("workouts", [])[:6]

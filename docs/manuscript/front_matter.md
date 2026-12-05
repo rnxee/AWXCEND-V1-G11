@@ -20,12 +20,12 @@
 Many beginners stop training because progress is hard to see. Fitness apps also tend to lose logged data when the gym's mobile signal drops. AWXCEND addresses both problems. It is a fitness and nutrition app for Android and Windows that works like a role-playing game: players log workouts and meals and earn experience, ranks and in-game gold for them. The app also provides a moderated community, GPS run tracking, and camera-based rep counting that runs on the device.
 
 This manuscript documents how the team specified, designed, verified and managed the system.
-- **Requirements:** 39 requirements written as EARS "shall" statements in an ISO/IEC/IEEE 29148 specification. Each one has a measurable fit criterion.
+- **Requirements:** 40 requirements written as EARS "shall" statements in an ISO/IEC/IEEE 29148 specification. Each one has a measurable fit criterion.
 - **Architecture:** chosen with a weighted decision matrix and recorded in four architecture decision records. The client is a layered Model–View–ViewModel (MVVM) Flet application over a serverless Supabase backend. Every write goes through one of 66 Edge Functions behind Row Level Security, with per-user rate limits.
 - **Quality targets:** seven quality-attribute scenarios based on ISO/IEC 25010:2023.
 - **Verification:**
-  - 197 automated client tests and 9 server rule tests, all passing;
-  - a requirement-to-test traceability check (39 requirements, 67 test cases) and an MVVM layer check, both run in continuous integration;
+  - 207 automated client tests and 9 server rule tests, all passing;
+  - a requirement-to-test traceability check (40 requirements, 70 test cases) and an MVVM layer check, both run in continuous integration;
   - planned manual system tests and acceptance testing with three users.
 - **Results:** the layers moved to MVVM reach 90–100 % branch-aware coverage. The first layer check found three real violations, which were fixed. Ten defects are logged, with no open critical ones.
 - **Project management:** four releases in seven weeks, with risks and technical debt tracked.
@@ -57,7 +57,7 @@ The course allows AI tools if their use is disclosed, and every member must be a
 | Tool | What it was used for | How the team checked it |
 |---|---|---|
 | Claude (Anthropic), AI coding assistant | Wrote a reference draft of Parts I to IV and the diagram sources from the project's code, database migrations, tests and git history. The team used this draft as a study guide to understand the SRS, architecture, testing and project management sections, then rewrote the manuscript in its own words. | Each member compared the draft with the code and the tool output in `docs/evidence/` before rewriting their sections. **[TEAM INPUT: who rewrote and reviewed which part, and when]** |
-| Claude (Anthropic) | Wrote `tools/check_layers.py`, `tools/trace_check.py` and the MVVM refactor of the meals feature | Reviewed in pull requests. Ruff, the 197 tests and both checks run in CI on every push |
+| Claude (Anthropic) | Wrote `tools/check_layers.py`, `tools/trace_check.py`, the MVVM refactor of the meals feature, the Summary view (FR-27), the README and the code docstrings | Reviewed in pull requests. Ruff, the 207 tests and both checks run in CI on every push |
 | Claude (Anthropic), research mode | Looked up the publication details of the cited standards (ISO/IEC/IEEE 29148, ISO/IEC 25010, OWASP Top 10:2025, WCAG 2.1, EARS, NPC Circular 16-03) | Checked against the publishers' pages; these entries are marked † in the References |
 | **[TEAM INPUT: any other AI tool a member used, e.g. Copilot or ChatGPT]** | | |
 

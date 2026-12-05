@@ -4,11 +4,13 @@
 
 AWXCEND is a gamified fitness tracker for gym-goers and beginners who want a reason to keep training. Players log workouts and meals, earn XP and gold, climb ranks, and train with friends in a moderated community. It runs as a Windows desktop app and an Android app, both built from one Python + [Flet](https://flet.dev) code base, with a Supabase cloud backend. This is the CCCS 106 / CS 3110 final project of Team Batag.
 
-| Phone (360 px) | Desktop (1280 px) |
+| Phone (360 px): Dashboard | Phone (360 px): Summary |
 |---|---|
-| ![AWXCEND at phone width](docs/screenshots/phone.png) | ![AWXCEND at desktop width](docs/screenshots/desktop.png) |
+| ![Dashboard at phone width](docs/screenshots/phone.png) | ![Summary at phone width](docs/screenshots/phone-summary.png) |
 
-The screenshots use a synthetic demo account. How the app was rebuilt, the problems we hit and what we learned are in [docs/REBUILD_JOURNAL.md](docs/REBUILD_JOURNAL.md).
+![Summary at desktop width (1280 px)](docs/screenshots/desktop.png)
+
+The screenshots use a synthetic demo account (`demo_athlete`) and made-up workouts and meals. How the app was rebuilt, the problems we hit and what we learned are in [docs/REBUILD_JOURNAL.md](docs/REBUILD_JOURNAL.md).
 
 ## Features
 
@@ -20,7 +22,7 @@ The screenshots use a synthetic demo account. How the app was rebuilt, the probl
 | Dashboard | Level and XP progress, rank, streak, quick actions, recent workouts, and any moderator restrictions on you |
 | Train | Log any of 35 exercises: sets × reps × weight (kg/lbs), or a duration for timed ones. Edit or delete a mistake within 24 hours. Routines, a monthly training plan, Missions and the Dungeon board |
 | Food | Search foods (API Option), log portions by grams or serving, see today's calories and macros, edit or delete a meal, and a food budget helper |
-| Summary | Totals and trends computed from your stored workouts and meals |
+| Summary | The last 7 days computed from your stored workouts and meals: workouts, active days, lifted volume and average calories, bar charts per day and a day-by-day table (Home → Summary or Profile → Summary) |
 | Run / Walk (GPS) | Live distance, time and pace on Android. Only the total distance and time are saved, never the route |
 | Camera (desktop) | Rep counting for push-ups, squats, lunges and bicep curls with MediaPipe Pose, from a webcam or a phone used as one. Video never leaves the computer |
 | Gymunnity | Feed with photos, community chat, friends, direct messages, XP and strength leaderboards |
@@ -153,7 +155,7 @@ flowchart LR
 | Folder | What it holds |
 |---|---|
 | `src/views/` | One module per screen (Train, Food, Social, About, …); thin, no rules |
-| `src/viewmodels/` | `meal_viewmodel.py`, `workout_viewmodel.py`, `social_viewmodel.py`: state, validation, rules |
+| `src/viewmodels/` | `meal_viewmodel.py`, `workout_viewmodel.py`, `social_viewmodel.py`, `summary_viewmodel.py`: state, validation, rules |
 | `src/data/` | Repositories (`meal_repository.py`, `workout_repository.py`, `social_repository.py`), the SQLite food cache, the data-folder helper |
 | `src/services/` | `food_api.py`, the async REST client (API Option) |
 | `src/api.py` | Signed-in calls to the Edge Functions, token refresh, readable errors |
@@ -169,7 +171,7 @@ flowchart LR
 
 ## Data and privacy
 
-**Where data is stored.** Accounts and records live in the team's Supabase project (`gwtdcxvfvnyfsvnbgneo`, free plan, region: **[fill in from Supabase → Project Settings → General]**). On the device, the app keeps an account-scoped offline copy of workouts, meals, routines and the training plan, the food-search cache (SQLite) and an error log (`awxcend.log`) in the user data folder: `FLET_APP_STORAGE_DATA` for packaged apps, else `%LOCALAPPDATA%\AWXCEND` on Windows.
+**Where data is stored.** Accounts and records live in the team's Supabase project (`gwtdcxvfvnyfsvnbgneo`, free plan, region: Asia Pacific (Seoul), `ap-northeast-2`). On the device, the app keeps an account-scoped offline copy of workouts, meals, routines and the training plan, the food-search cache (SQLite) and an error log (`awxcend.log`) in the user data folder: `FLET_APP_STORAGE_DATA` for packaged apps, else `%LOCALAPPDATA%\AWXCEND` on Windows.
 
 **Row Level Security.** RLS is on for every table. The app holds only the publishable key, which can't write any table directly: every write goes through an Edge Function that checks the signed-in user's token, the input limits and the player's sanctions. Private tables and database functions are closed to the public API. The secret (service-role) key exists only inside the Edge Functions and never in the app, the repository or the package.
 
@@ -234,6 +236,8 @@ No code snippets were copied from other projects.
 |---|---|---|
 | Claude (Anthropic), AI coding assistant | Helped write and debug code across the Python rebuild, including the MVVM refactors, the layer and traceability checks, offline sync and the build script | Every change went through a pull request reviewed by another member, with ruff, the layer check, the traceability check and the test suite passing in CI. Each member walks through the code they own in the demo video |
 | Claude (Anthropic) | Drafted this README and the user-facing documentation from the code, `pyproject.toml` and the course brief | The team checked each command on a clean computer and each fact against the code and the release |
+| Codex / AI coding assistant | Helped export `supabase/schema.sql` and `supabase/seed.sql` from the existing migrations and synthetic reference data. It also assisted with the workout and social repository/ViewModel refactors, tests, and documentation. | The team reviewed the generated SQL and code, confirmed that the seed contains synthetic data only, ran the test suite, Ruff, coverage, and server-rule tests, and verified that no secrets were included. |
+| Codex | AI-assisted repository audit against the CCCS 106 final-project rubric | The team verified the findings against the official project instructions, repository files, tests, and Git history before making changes. |
 
 ## Known limitations
 
@@ -241,7 +245,7 @@ No code snippets were copied from other projects.
 - **The AI coach depends on a team member's computer.** The model runs in Ollama on a home PC behind a tunnel; when that PC or the tunnel is off, the coach says it is offline. Everything else keeps working.
 - **GPS on a PC is too rough** to measure a walk; runs and walks are meant for the Android app.
 - **Password-reset email** uses custom SMTP that is configured but has not been verified end to end; the app also accepts a pasted reset link.
-- **Some older screens skip the ViewModel layer.** Account, admin, game and other screens written before the MVVM refactor still call `api.py` directly. `tools/check_layers.py` lists them as technical debt; meals, workouts and social are fully MVVM.
+- **Some older screens skip the ViewModel layer.** Account, admin, game and other screens written before the MVVM refactor still call `api.py` directly. `tools/check_layers.py` lists them as technical debt; meals, workouts, social and the summary are fully MVVM.
 - **The Windows app isn't code-signed,** so SmartScreen warns on first launch.
 - **Food search needs the internet** for a food that hasn't been searched before; earlier results are served from the cache.
 - **Edits to an already-synced workout or meal need a connection,** so the server can keep rewards and ownership rules authoritative.
