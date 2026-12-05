@@ -2,9 +2,7 @@
 
 ## 1 Quality Attribute Scenarios
 
-> **Rewrite: Renz Angelo S. Priela**
-
-Each scenario has six parts (Bass, Clements & Kazman): source, stimulus, artifact, environment, response, and response measure. Each one traces to a requirement in Part I.
+The scenarios state who or what creates the stimulus, which part of AWXCEND receives it, the operating environment, the expected response, and a measurable criterion. They translate the requirements into checks that can be tested or demonstrated at the defence.
 
 | ID | Attribute (ISO/IEC 25010) | Source | Stimulus | Artifact | Environment | Response | Response measure | Req |
 |---|---|---|---|---|---|---|---|---|
@@ -17,8 +15,6 @@ Each scenario has six parts (Bass, Clements & Kazman): source, stimulus, artifac
 | QAS-07 | Security — privacy | Player | Goes for a 5 km run | GPS tracker | Outdoors, Android | Only distance and time are stored | 0 coordinates in any table or request | NFR-12 |
 
 ## 2 Architectural Style Decision
-
-> **Rewrite: Renz Angelo S. Priela**
 
 ### 2.1 Decision matrix
 
@@ -33,7 +29,7 @@ Weights come from the quality scenarios. Scores run from 1 (poor) to 5 (good).
 | Reuse of the existing web app's backend (0.10) | 2 | **5** | 1 |
 | **Weighted total** | **1.9** | **4.8** | **3.5** |
 
-**Chosen: B.** Supabase gives Postgres, Auth and serverless functions on a free plan. The functions keep every rule on the server, and the web app's backend is reused unchanged. The client is layered so that the rules can be tested without a window.
+**Chosen: B.** The layered Flet client and Supabase Edge Functions give the team the strongest combined result. Supabase supplies managed Postgres, Auth, Storage and serverless execution without the operational cost of running a VM. More importantly, the existing backend rules can be reused by both the Flet client and the earlier web application. The Edge Functions keep authorization, validation, rate limits and reward transactions away from the publishable client key, while MVVM keeps client rules testable without opening a Flet window. A custom FastAPI VM would provide similar control but would add deployment and maintenance work that the student team does not need for this project.
 
 ### 2.2 Architecture Decision Records
 
@@ -48,9 +44,7 @@ ADRs use the Nygard (2011) format: context, decision, consequences. They are kep
 
 ## 3 Diagrams
 
-> **Rewrite: Renz Angelo S. Priela**
-
-All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub renders directly. The figures in the Word manuscript are rendered from the same sources with mermaid-cli (`docs/manuscript/figures/`), so the two never disagree.
+The diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub renders directly. The Word figures are generated from these sources with mermaid-cli, so the source diagrams are the canonical version. The container diagram shows the current MVVM and repository path; SD-1 includes the local queue and `client_request_id`; AD-2 shows the server's moderator/admin decision; and SM-1 shows the consent, permission, filtering, and 100-metre GPS threshold before a run is logged.
 
 | Diagram | Purpose | Requirement(s) |
 |---|---|---|
@@ -81,16 +75,16 @@ All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub r
 
 ## 5 Contracts and Security
 
-> **Rewrite: Renz Angelo S. Priela**
-
 **Interface contracts (design by contract).** Each operation states what it needs (pre), what it promises (post), and what always stays true (invariant).
 
 | Operation | Pre | Post | Invariant |
 |---|---|---|---|
+| `WorkoutViewModel.prepare_log(...)` | A known exercise is selected; rep workouts provide whole-number sets and reps, while timed workouts provide minutes and seconds | Returns a validated server-shaped payload or a user-readable error without making a network call | Sets 1–20, reps 1–300, weight 0–500 kg and duration 1–21 600 s remain within the client rule boundary |
+| `WorkoutRepository.add(body)` | The payload has passed ViewModel validation | A signed-in save is placed in the account-scoped local store and then synchronized when possible; an unauthenticated save uses `log-workout` directly | The server remains authoritative for XP and a queued record keeps its `client_request_id` |
 | `MealViewModel.log_meal(item, grams_text, period)` | a food item is selected; returns `(False, message)` without calling the repository if `validate_grams(grams_text)` fails | A meal is stored on the server or the device; state message set; observers notified | `today_totals` equals the sum of today's logs |
 | `MealRepository.add(body)` | `body` holds the food, `weight_g` 1–5000 and the period | Returns `("online" \| "synced" \| "local", gold \| None)` | A signed-in user's meal is written to the device before any network call |
 | `FoodApiClient.search(q)` | `len(q.strip()) ≥ 2`; session token present | List of foods, or raises `FoodApiError` with kind `timeout`, `offline`, `http` or `bad_response` | At most 1 token refresh per call |
-| Edge Function `log-workout` | Valid JWT, not banned; `sets` 1–20, `reps` 1–300, `duration` ≤ 21 600 | One row; XP and rank updated in one transaction | A repeated `request_id` never creates a second row |
+| Edge Function `log-workout` | Valid JWT, not banned; a rep request has sets 1–20 and reps 1–300, or a cardio request has duration 1–21 600; weight is 0–500 kg when present | One workout row is produced and progression is updated in one transaction | A repeated `client_request_id` is handled by the offline-sync boundary without a second row or reward |
 
 **Security design (mapped to OWASP Top 10:2025).**
 
@@ -139,10 +133,9 @@ After the fix the check reports 0 violations. The 16 older screens that still ca
 
 ## Summary
 
-> **Rewrite: Renz Angelo S. Priela**
-
-AWXCEND uses a layered MVVM client over a serverless Supabase backend. The choice was driven by security and by testability without a UI.
-- All rules that matter for fairness and safety run on the server, behind RLS.
-- The client stays testable without a window and keeps working offline.
-- Four ADRs record the main decisions.
-- Seven quality scenarios give measurable targets, and the layer check keeps the structure honest in CI.
+AWXCEND uses a layered MVVM client over Supabase Edge Functions and PostgreSQL. We chose this design because the app must keep working through weak connectivity while still keeping rewards, permissions and moderation decisions authoritative on the server.
+- Views render controls and forward user actions to ViewModels; repositories own the API and local-storage boundary.
+- Signed-in workout and meal saves enter the account-scoped local queue before synchronization, and the same `client_request_id` makes retries idempotent.
+- Edge Functions verify the JWT, enforce sanctions and rate limits, validate input, and use service-role database transactions; RLS and revoked public grants prevent direct client writes.
+- Seven quality scenarios connect the architecture to measurable requirements, while CI checks tests, coverage and layer violations.
+- ADR-002 and ADR-003 record the offline-sync and server-write-path decisions; the remaining ADRs document MVVM and on-device pose processing.
