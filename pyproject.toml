@@ -24,6 +24,15 @@ copyright = "AWXCEND group"
 [tool.flet.app]
 path = "src"
 
+[tool.flet.macos.info]
+NSCameraUsageDescription = "AWXCEND uses the camera locally to preview and count workout reps."
+
+[tool.flet.macos.entitlement]
+"com.apple.security.device.camera" = true
+
+[tool.flet.macos]
+dependencies = ["opencv-python>=4.10", "mediapipe>=0.10.35"]
+
 [tool.flet.android.permission]
 # Foreground location only, for runs and walks. Not Flet's "location" preset, which also asks for background location.
 "android.permission.ACCESS_FINE_LOCATION" = true

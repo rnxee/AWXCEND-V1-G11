@@ -5,6 +5,7 @@ Runs in its own thread; the UI gets (jpeg_bytes, counter, countdown_left) for ev
 import csv
 import logging
 import os
+import sys
 import threading
 import time
 from collections import deque
@@ -90,23 +91,35 @@ class LatestFrame:
 class CameraSession:
     """One camera workout: reads the video, runs pose detection and counts reps on a background thread."""
     def __init__(self, exercise: str, on_frame: Callable, on_error: Callable[[str], None],
-                 source: int | str = 0, countdown: int = 3, rotate: int = 0):
+                 source: int | str = 0, countdown: int = 3, rotate: int = 0, preview_only: bool = False):
         self.counter = RepCounter(exercise)
         self.exercise = exercise
         self.on_frame, self.on_error, self.countdown, self.source = on_frame, on_error, countdown, source
         self._stop = threading.Event()
+        self._tracking = threading.Event()
+        if not preview_only:
+            self._tracking.set()
+        self._thread: threading.Thread | None = None
         self.rotate = rotate  # read every frame, so the picker can fix a sideways video mid-set
         self.rows: list[list] = []
         self.trace_path: Path | None = None
         self.reader: LatestFrame | None = None  # live stream stats for the UI
+        self._reader_thread: threading.Thread | None = None
 
     def start(self) -> None:
         """Start the camera session on a background thread."""
-        threading.Thread(target=self._run, daemon=True).start()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
 
-    def stop(self) -> None:
+    def begin_tracking(self) -> None:
+        """Begin the countdown and rep counting without reopening the preview camera."""
+        self._tracking.set()
+
+    def stop(self, wait: bool = False) -> None:
         """Ask the camera session to stop."""
         self._stop.set()
+        if wait and self._thread and self._thread is not threading.current_thread():
+            self._thread.join(timeout=2)
 
     def _open(self):
         if isinstance(self.source, str):  # phone stream over Wi-Fi
@@ -115,7 +128,8 @@ class CameraSession:
                                    [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, timeout_ms, cv2.CAP_PROP_READ_TIMEOUT_MSEC, timeout_ms])
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # always the newest frame, not a backlog
             return cap
-        cap = cv2.VideoCapture(self.source, cv2.CAP_DSHOW) if os.name == "nt" else cv2.VideoCapture(self.source)
+        backend = cv2.CAP_DSHOW if os.name == "nt" else cv2.CAP_AVFOUNDATION if sys.platform == "darwin" else cv2.CAP_ANY
+        cap = cv2.VideoCapture(self.source, backend)
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
         return cap
@@ -125,16 +139,19 @@ class CameraSession:
         if not cap.isOpened():
             self.on_error(f"Couldn't connect to the phone at {self.source}. Check the camera app is streaming "
                           "and both devices are on the same Wi-Fi." if isinstance(self.source, str) else
-                          f"Webcam {self.source + 1} not found. Pick another camera or close apps using it.")
+                          f"Webcam {self.source + 1} could not open. Check camera permission in system settings, "
+                          "or pick another camera and close apps using it.")
             cap.release()
             return
         reader = self.reader = LatestFrame(cap, self._stop)
-        threading.Thread(target=reader.run, daemon=True).start()
-        opts = vision.PoseLandmarkerOptions(base_options=BaseOptions(model_asset_path=MODEL),
-                                            running_mode=vision.RunningMode.VIDEO)
+        self._reader_thread = threading.Thread(target=reader.run, daemon=True)
+        self._reader_thread.start()
         try:
+            opts = vision.PoseLandmarkerOptions(base_options=BaseOptions(model_asset_path=MODEL),
+                                                running_mode=vision.RunningMode.VIDEO)
             with vision.PoseLandmarker.create_from_options(opts) as landmarker:
                 t0, seq, last_ms = time.perf_counter(), 0, -1
+                tracking = self._tracking.is_set()
                 while not self._stop.is_set():
                     new_seq, frame, t_frame = reader.newer_than(seq)
                     if new_seq == seq:  # nothing new arrived
@@ -148,6 +165,14 @@ class CameraSession:
                     if frame.shape[1] > MAX_WIDTH:
                         scale = MAX_WIDTH / frame.shape[1]
                         frame = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+                    if not self._tracking.is_set():
+                        frame = cv2.flip(frame, 1)
+                        ok, jpg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 75])
+                        if ok and not self._stop.is_set():
+                            self.on_frame(jpg.tobytes(), self.counter, 0)
+                        continue
+                    if not tracking:
+                        t0, last_ms, tracking = t_frame, -1, True
                     elapsed = t_frame - t0  # when the frame ARRIVED, so rep timing stays true
                     last_ms = max(last_ms + 1, int(elapsed * 1000))  # MediaPipe needs increasing timestamps
                     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -172,6 +197,8 @@ class CameraSession:
                 self.on_error(f"Camera tracking stopped: {e}")
         finally:
             self._stop.set()  # also ends the reader thread, which releases the camera
+            if self._reader_thread:
+                self._reader_thread.join(timeout=2)
             self._save()
 
     def _record(self, t: float, lms, work_ms: float = 0.0, skipped: int = 0) -> None:
