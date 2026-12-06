@@ -2,8 +2,11 @@
 import asyncio
 
 import flet as ft
+import pytest
 from fakes import button, walk
 
+pytest.importorskip("cv2")
+pytest.importorskip("mediapipe")
 from views import camera
 
 
