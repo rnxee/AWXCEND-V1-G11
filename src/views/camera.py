@@ -3,6 +3,8 @@
 The counted reps pre-fill a normal manual log that the user confirms: these counters are
 not server-validated, so the save never claims camera-verified credit.
 """
+import time
+
 import flet as ft
 
 import ui
@@ -19,13 +21,15 @@ PHONE_HELP = ("Phone over Wi-Fi: install IP Webcam (Android, free). In Video pre
               "Link, DroidCam or Iriun instead? Your phone appears as Webcam 2 or 3.")
 ROTATE_OPTIONS = [("0", "Upright"), ("90", "Turn right 90°"), ("180", "Upside down"), ("270", "Turn left 90°")]
 MIN_GOOD_FPS = 18  # below this, fast reps can fall between frames
+MAX_UI_FPS = 15  # keep JPEG/UI updates from starving the live preview on slower desktops
+PREVIEW_HEIGHT = 360
 
 
 def view(app) -> ft.Control:
     """The camera workout screen (desktop only)."""
     state = {"key": "pushup", "session": None}
     img = ft.Image(src="brand/awxcend-symbol.webp", fit=ft.BoxFit.CONTAIN, gapless_playback=True,
-                   border_radius=12, expand=True)
+                   border_radius=12)
     reps = ui.num(0, 56, ui.C.camera)
     feedback = ft.Text("", size=16, color=ui.C.text, text_align=ft.TextAlign.CENTER)
     angle = ui.body("", size=12)
@@ -43,7 +47,10 @@ def view(app) -> ft.Control:
 
     # Camera source: a webcam (a phone via Phone Link / DroidCam / Iriun shows up as one) or a
     # phone streaming over Wi-Fi (IP Webcam app). The choice is remembered on this computer.
-    cam = ui.dropdown("Camera", CAMERAS, "0", expand=True)
+    # Do not expand this field inside the wrapping Row. Flet otherwise gives the dropdown the
+    # remaining height of the scrollable screen, which looks like a large gray camera preview and
+    # pushes the actual camera controls below the fold.
+    cam = ui.dropdown("Camera", CAMERAS, "0", width=230)
     phone_url = ui.field("Phone address (from the IP Webcam app)", hint_text="192.168.1.5:8080",
                          expand=True, visible=False)
     cam_help = ui.body(PHONE_HELP, size=12, visible=False)
@@ -76,7 +83,15 @@ def view(app) -> ft.Control:
 
     app.page.run_task(load_choice)
 
+    last_ui_frame = 0.0
+
     def on_frame(jpg: bytes, counter, countdown_left: float):
+        nonlocal last_ui_frame
+        now = time.perf_counter()
+        if last_ui_frame and now - last_ui_frame < 1 / MAX_UI_FPS:
+            return
+        last_ui_frame = now
+        # Pose processing continues for every newest frame; only visual redraws are capped.
         img.src = jpg
         reps.value = str(counter.reps)
         feedback.value = "Get ready..." if countdown_left else counter.feedback
@@ -150,8 +165,9 @@ def view(app) -> ft.Control:
 
     start.on_click, stop.on_click = begin, finish
 
-    stage = ft.Container(img, bgcolor=ui.C.panel, border_radius=12, border=ft.Border.all(1, ui.fade(ui.C.camera, 0x55)),
-                         height=420, alignment=ft.Alignment.CENTER)
+    stage = ft.Container(ft.Stack([img], fit=ft.StackFit.EXPAND), bgcolor=ui.C.panel, border_radius=12,
+                         border=ft.Border.all(1, ui.fade(ui.C.camera, 0x55)),
+                         height=PREVIEW_HEIGHT, alignment=ft.Alignment.CENTER)
     hud = ui.card(ft.Column([ui.label("Reps", ui.C.camera), reps, feedback, angle, stream],
                             horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6), padding=14)
     return ui.screen(
