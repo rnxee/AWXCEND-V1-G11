@@ -75,3 +75,29 @@ def test_slow_processing_stays_on_the_newest_frame():
     # the on-screen readout reports what the camera really sends, not what the PC manages to process
     assert size == (640, 480)
     assert 22 <= arriving_fps <= 36, arriving_fps
+
+
+def test_preview_streams_before_start_and_counting_begins_without_reopening_camera():
+    state, run, frames, errors = {"sent": 0}, threading.Event(), [], []
+    run.set()
+    server = _stream_server(state, run)
+    session = CameraSession("pushup", lambda jpg, counter, left: frames.append(_frame_number(jpg)),
+                            errors.append, source=f"http://127.0.0.1:{server.server_address[1]}/video",
+                            countdown=0, preview_only=True)
+    try:
+        session.start()
+        deadline = time.perf_counter() + 4
+        while len(frames) < 3 and time.perf_counter() < deadline:
+            time.sleep(0.05)
+        assert len(set(frames)) >= 2, "the preview did not show changing frames"
+        assert not session.rows  # previewing alone does not count or record reps
+        reader = session.reader
+        session.begin_tracking()
+        deadline = time.perf_counter() + 4
+        while not session.rows and time.perf_counter() < deadline:
+            time.sleep(0.05)
+        assert session.rows and session.reader is reader and not errors
+    finally:
+        session.stop(wait=True)
+        run.clear()
+        server.shutdown()

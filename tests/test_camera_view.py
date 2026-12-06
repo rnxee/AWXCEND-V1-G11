@@ -1,4 +1,6 @@
 """Camera-workout view regressions for layout and live-preview updates."""
+import asyncio
+
 import flet as ft
 from fakes import button, walk
 
@@ -16,12 +18,13 @@ class _Prefs:
 class _Page:
     def __init__(self):
         self.updates = 0
+        self.tasks = []
 
     def update(self, *controls):
         self.updates += 1
 
     def run_task(self, *args):
-        pass
+        self.tasks.append(args)
 
 
 class _App:
@@ -57,14 +60,21 @@ def test_camera_preview_keeps_moving_without_redrawing_every_captured_frame(monk
     class FakeSession:
         def __init__(self, exercise, on_frame, on_error, **kwargs):
             captured["on_frame"] = on_frame
+            captured["on_error"] = on_error
+            captured["session"] = self
+            captured["preview_only"] = kwargs["preview_only"]
             self.counter = type("Counter", (), {"reps": 0, "feedback": "Ready", "signal": None})()
             captured["counter"] = self.counter
             self.reader = None
+            self.tracking = False
 
         def start(self):
             pass
 
-        def stop(self):
+        def begin_tracking(self):
+            self.tracking = True
+
+        def stop(self, wait=False):
             pass
 
     monkeypatch.setattr(camera, "CameraSession", FakeSession)
@@ -72,9 +82,14 @@ def test_camera_preview_keeps_moving_without_redrawing_every_captured_frame(monk
     monkeypatch.setattr(camera.time, "perf_counter", lambda: next(ticks))
     app = _App()
     screen = camera.view(app)
-    button(screen, "Start").on_click(None)
+    asyncio.run(app.page.tasks[0][0]())  # stored camera choice loads and opens the preview
+    assert captured["preview_only"] is True
+    captured["on_frame"](b"preview-frame", captured["counter"], 0)
+    assert next(control for control in walk(screen) if isinstance(control, ft.Image)).src == b"preview-frame"
 
-    captured["on_frame"](b"first-frame", captured["counter"], 0)
+    button(screen, "Start").on_click(None)
+    assert captured["session"].tracking is True
+
     updates_after_first = app.page.updates
     captured["on_frame"](b"too-soon", captured["counter"], 0)
     assert app.page.updates == updates_after_first
@@ -83,3 +98,8 @@ def test_camera_preview_keeps_moving_without_redrawing_every_captured_frame(monk
     preview = next(control for control in walk(screen) if isinstance(control, ft.Image))
     assert preview.src == b"moving-frame"
     assert app.page.updates == updates_after_first + 1
+
+    captured["on_error"]("Camera access denied")
+    assert preview.visible is False
+    assert any(isinstance(control, ft.Text) and control.value == "Camera access denied"
+               for control in walk(screen))
