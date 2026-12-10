@@ -1,0 +1,33 @@
+$ python tools/pm_toolkit.py fp docs/planning/function_points.json
+EI     73 FP
+EO     30 FP
+EQ     17 FP
+ILF    71 FP
+EIF    17 FP
+UFP = 208, TDI = 44, VAF = 1.09, AFP = 226.7
+Size at 45 LOC/FP = 10,202 LOC (10.20 KLOC)
+
+$ python tools/pm_toolkit.py cocomo 10.20 organic
+Basic COCOMO (organic), 10.20 KLOC
+Effort   = 27.49 person-months (4,179 hours)
+Duration = 8.81 months, average staff = 3.1
+
+$ python tools/pm_toolkit.py risk docs/planning/risks.csv
+ID    Score   RE(h)  Risk
+R-05     12     3.0  UAT participants not available before the deadline [Project]
+R-02     12     2.0  Pending migrations not deployed before the demo [Technical]
+R-04     10     2.5  A team member cannot explain their part in the video [Project]
+R-01     10     2.0  Supabase free-plan limits or a project pause during the demo or UAT [Technical]
+R-03      9     3.0  Password-reset emails not delivered (SMTP) [Technical]
+R-06      5     4.0  Personal data incident (for example a leaked key) [Security]
+R-07      4     0.8  Flaky timing test blocks CI near the deadline (D-10) [Technical]
+
+Heat map (rows: probability 5..1, columns: impact 1..5)
+  P5 |   .   |   .   |   .   |   .   |   .   |
+  P4 |   .   |   .   |   .   |   .   |   .   |
+  P3 |   .   |   .   | R-03  |R-05,R-02|   .   |
+  P2 |   .   | R-07  |   .   |   .   |R-04,R-01|
+  P1 |   .   |   .   |   .   |   .   | R-06  |
+
+Contingency reserve (top 5 by exposure): 14.5 hours
+

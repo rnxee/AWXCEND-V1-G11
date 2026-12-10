@@ -28,9 +28,10 @@ This writes `docs/manuscript/AWXCEND_CS3110_Manuscript.docx`. Open it in Word, r
 Run these from the project root:
 
 ```powershell
-py tools/check_layers.py   > docs/evidence/layer_check.txt
-py tools/trace_check.py    > docs/evidence/trace_check.txt
-py -m pytest -q --cov --cov-report=term > docs/evidence/pytest_coverage.txt
+python -m coverage run --branch -m pytest -q > docs/evidence/pytest.txt
+python -m coverage report -m --include="src/viewmodels/*,src/services/*" > docs/evidence/coverage.txt
+python tools/check_layers.py src > docs/evidence/check_layers.txt
+python tools/trace_check.py docs/testing/requirements.csv docs/testing/test_cases.csv > docs/evidence/trace_check.txt
 py -m ruff check .         > docs/evidence/ruff.txt
 node --test backend/supabase/functions/_shared/*.test.ts > docs/evidence/server_rule_tests.txt
 ```

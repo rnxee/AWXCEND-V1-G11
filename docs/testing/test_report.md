@@ -65,7 +65,7 @@ Tests: TC-22 (R1, R3), TC-23 (R2).
 
 ### 2.2 White-box
 
-**Coverage from `pytest --cov` with branch coverage** (full output in [`docs/evidence/pytest_coverage.txt`](../evidence/pytest_coverage.txt)).
+**Coverage from `pytest --cov` with branch coverage** (full output in [`docs/evidence/pytest.txt`](../evidence/pytest.txt); service-layer branch coverage in [`docs/evidence/coverage.txt`](../evidence/coverage.txt)).
 
 | Module | Statements | Branch-aware coverage |
 |---|---|---|

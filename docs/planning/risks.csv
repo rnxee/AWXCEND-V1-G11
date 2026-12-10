@@ -1,0 +1,8 @@
+id,risk,category,probability,impact,probability_pct,cost_hours
+R-01,Supabase free-plan limits or a project pause during the demo or UAT,Technical,2,5,25,8
+R-02,Pending migrations not deployed before the demo,Technical,3,4,50,4
+R-03,Password-reset emails not delivered (SMTP),Technical,3,3,50,6
+R-04,A team member cannot explain their part in the video,Project,2,5,25,10
+R-05,UAT participants not available before the deadline,Project,3,4,50,6
+R-06,Personal data incident (for example a leaked key),Security,1,5,10,40
+R-07,Flaky timing test blocks CI near the deadline (D-10),Technical,2,2,25,3

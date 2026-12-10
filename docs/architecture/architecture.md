@@ -118,7 +118,7 @@ All diagrams are Mermaid sources in [`diagrams.md`](diagrams.md), which GitHub r
 | viewmodels | data, services |
 | data | api |
 
-The tool runs in CI on every push. The output for this release is in [`docs/evidence/layer_check.txt`](../evidence/layer_check.txt):
+The tool runs in CI on every push. The output for this release is in [`docs/evidence/check_layers.txt`](../evidence/check_layers.txt):
 
 ```
 Layer check: views -> viewmodels -> data/services
