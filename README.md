@@ -1,6 +1,8 @@
 # AWXCEND (Python + Flet)
 
-**Demo and code walkthrough video:** _link added after recording (Unlisted on YouTube)_
+**CCCS 106 demo and code walkthrough video:** https://youtu.be/qgLp5PsQ29E
+
+**CS 3110 SE1 capstone video:** https://youtu.be/P5lOGitIJ80
 
 AWXCEND is a gamified fitness tracker for gym-goers and beginners who want a reason to keep training. Players log workouts and meals, earn XP and gold, climb ranks, and train with friends in a moderated community. It runs as a Windows desktop app and an Android app, both built from one Python + [Flet](https://flet.dev) code base, with a Supabase cloud backend. This is the CCCS 106 / CS 3110 final project of Team Batag.
 
