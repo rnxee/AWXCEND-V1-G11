@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph Client["Flet client (src/)"]
+    V["views/<br/>Flet screens only<br/>food.py, about.py, summary..."]
+    VM["viewmodels/<br/>rules and state, no Flet<br/>meal_, workout_, summary_, social_viewmodel"]
+    D["data/<br/>repositories, SQLite cache, paths<br/>meal_repository, food_cache"]
+    S["services/<br/>API clients<br/>food_api.FoodApiClient"]
+    L["16 legacy screens<br/>call api.py directly (TD-1)"]
+  end
+  B[("Supabase<br/>Edge Functions, Postgres + RLS")]
+  V --> VM
+  VM --> D
+  VM --> S
+  D --> B
+  S --> B
+  L -. "debt: allowed only for listed files" .-> B

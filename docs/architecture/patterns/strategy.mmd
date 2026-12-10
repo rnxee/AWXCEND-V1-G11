@@ -1,0 +1,46 @@
+classDiagram
+  direction LR
+  class RepCounter {
+    <<Context>>
+    +ex: Exercise
+    +reps: int
+    +update(lms, t) None
+    +phase() str
+  }
+  class Exercise {
+    <<frozen dataclass>>
+    +label: str
+    +top: float
+    +bottom: float
+    +measure: Callable
+  }
+  class Measure {
+    <<Strategy interface>>
+    +measure(landmarks) Reading
+  }
+  class _pushup {
+    <<ConcreteStrategy>>
+    +measure(landmarks) Reading
+  }
+  note for _pushup "elbow angle"
+  class _squat {
+    <<ConcreteStrategy>>
+    +measure(landmarks) Reading
+  }
+  note for _squat "knee angle"
+  class _lunge {
+    <<ConcreteStrategy>>
+    +measure(landmarks) Reading
+  }
+  note for _lunge "front knee"
+  class _curl {
+    <<ConcreteStrategy>>
+    +measure(landmarks) Reading
+  }
+  note for _curl "elbow, swing check"
+  RepCounter --> Exercise : EXERCISES[key]
+  Exercise --> Measure : measure
+  _pushup ..|> Measure
+  _squat ..|> Measure
+  _lunge ..|> Measure
+  _curl ..|> Measure

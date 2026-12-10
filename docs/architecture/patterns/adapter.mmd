@@ -1,0 +1,27 @@
+classDiagram
+  direction TB
+  class MealViewModel {
+    <<Client>>
+    +search(query)
+  }
+  class FoodApiClient {
+    <<Adapter>>
+    +url: str
+    +for_api(api)$ FoodApiClient
+    +search(query) list~dict~
+  }
+  class AsyncClient {
+    <<Adaptee: httpx>>
+    +get(url, params, headers) Response
+  }
+  class FoodApiError {
+    +kind: timeout | offline | http
+  }
+  class parse_results {
+    <<function>>
+    +parse_results(res) list~dict~
+  }
+  MealViewModel --> FoodApiClient : search(query)
+  FoodApiClient ..> AsyncClient : HTTP GET search-food
+  FoodApiClient ..> parse_results : JSON to food dicts
+  FoodApiClient ..> FoodApiError : raises

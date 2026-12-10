@@ -1,0 +1,30 @@
+classDiagram
+  direction TB
+  class MealViewModel {
+    <<Subject>>
+    +state: MealState
+    -_observers: list~Callable~
+    +subscribe(observer) None
+    -_changed() None
+    +log_meal(item, grams_text, period) tuple
+    +edit_meal(meal, grams_text, period) tuple
+    +delete_meal(meal) tuple
+  }
+  class Observer {
+    <<interface>>
+    +on_change() None
+  }
+  class FoodView {
+    <<ConcreteObserver>>
+    views/food.py
+    +redraw() None
+  }
+  class MealState {
+    +logs: list
+    +results: list
+    +search_status: str
+  }
+  MealViewModel o-- "0..*" Observer : notifies after each change
+  FoodView ..|> Observer : registers redraw
+  FoodView --> MealViewModel : calls commands, reads state
+  MealViewModel *-- MealState

@@ -1,0 +1,20 @@
+flowchart TD
+  N1(["1 start: prepare_log"]) --> D1{"2 exercise in list?"}
+  D1 -- no --> R1(["R1 'Pick an exercise'"])
+  D1 -- yes --> D2{"3 timed exercise?"}
+  D2 -- yes --> D3{"4 duration parsed?"}
+  D3 -- no --> R2(["R2 parse error"])
+  D3 -- yes --> D4{"5 1 to 21600 s?"}
+  D4 -- no --> R3(["R3 'Duration must be...'"])
+  D4 -- yes --> R4(["R4 timed payload"])
+  D2 -- no --> D5{"6 sets parsed?"}
+  D5 -- no --> R5(["R5 sets error"])
+  D5 -- yes --> D6{"7 reps parsed?"}
+  D6 -- no --> R6(["R6 reps error"])
+  D6 -- yes --> D7{"8 sets 1 to 20?"}
+  D7 -- no --> R7(["R7 'Sets must be 1-20'"])
+  D7 -- yes --> D8{"9 reps 1 to 300?"}
+  D8 -- no --> R8(["R8 'Reps must be 1-300'"])
+  D8 -- yes --> D9{"10 weight parsed?"}
+  D9 -- no --> R9(["R9 weight error"])
+  D9 -- yes --> R10(["R10 sets/reps payload"])
