@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-11
+
+Documents-only release for the CS 3110 final project. The application code is the same as in
+1.2.0, so the app still reports version 1.2.0.
+
+### Added
+- CS 3110 manuscript PDF (`docs/CS3110_Batag_Capstone_Manuscript.pdf`), manuscript version 1.2.1.
+- Evidence files made with the course commands: `docs/evidence/pytest.txt`, `coverage.txt`,
+  `check_layers.txt` and `trace_check.txt`.
+- Planning files: function point count (`docs/planning/function_points.json`), risk scores
+  (`docs/planning/risks.csv`) and `tools/pm_toolkit.py` output; release plan in `docs/release/`.
+- Pattern cards and diagrams for Observer, Adapter and Strategy, a layer diagram, and a
+  basis-path analysis of `WorkoutViewModel.prepare_log`.
+- Self-review log (`docs/testing/self_review.md`), filed as GitHub issues with the `self-review` label.
+
+### Changed
+- NFR-02 now states a measurable time limit (30 s, or 160 s for the AI coach).
+- Evidence files renamed to the course names; old `layer_check.txt` and `pytest_coverage.txt` removed.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
@@ -78,7 +97,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   food search and meal logging, Gymunnity feed and chat, friends and direct messages, leaderboards,
   AI coach, admin panel, and camera rep counting on desktop.
 
-[Unreleased]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/rnxee/AWXCEND-V1-G11/compare/v1.0.1...v1.0.2
