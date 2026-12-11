@@ -235,6 +235,7 @@ Team Batag:
 | Gelorenz D. Sta. Ana | Leader, UI | Meals and food search (API Option), About view, UI theme, packaging and release |
 | Renz Angelo S. Priela | Backend | Workouts, social, offline sync, Supabase schema and Edge Functions |
 | Jay Marion B. Ubante | Documentation and testing | Summary view, documentation |
+| Ydonna Pearl B. Quiaño | Documentation and testing | Verification and testing, documentation |
 
 ## Credits, license, and AI use disclosure
 
