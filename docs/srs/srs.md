@@ -237,7 +237,7 @@ flowchart LR
 | ID | Statement | Fit criterion | Verification |
 |---|---|---|---|
 | NFR-01 | A food search shall time out after 10 s (5 s connect) and show a plain message. | Message shown ≤ 10.5 s after the request | Test (TC-49) |
-| NFR-02 | A slow backend call shall stop at its own time limit and say so. | Per-call timeout honoured | Test (TC-50) |
+| NFR-02 | A backend call shall stop after its time limit (30 s by default, 160 s for the AI coach) and tell the player that the call took too long. | No call waits longer than its limit; the message says the call took too long | Test (TC-50) |
 | NFR-03 | The camera pipeline shall always process the newest frame. | No backlog: frame age never grows | Test (TC-51) |
 
 ### 3.3 Usability
@@ -271,27 +271,25 @@ flowchart LR
 
 ### 3.5 Logical Database Requirements (data dictionary)
 
-> **Rewrite: Renz Angelo S. Priela**
-
-The core tables, taken from `backend/supabase/migrations/20260926100000_baseline_schema.sql` and later migrations. All ids are `uuid`. FK means foreign key; unless stated otherwise, deleting a user cascades to that user's rows.
+The following data dictionary covers the entities used by the main player, moderation, and offline-sync flows. It was checked against the baseline schema and the later migrations in `backend/supabase/migrations/`. Primary keys shown here are UUIDs; configuration tables and reference tables may instead use a text key. Server-side validation is distinguished from database constraints because several limits are enforced by Edge Functions or PostgreSQL functions rather than by a column `CHECK`.
 
 | Entity | Attribute | Type | Constraints | Meaning |
 |---|---|---|---|---|
-| users | id | uuid | PK, = auth user id | Player account |
-| | username | text | NOT NULL, ≤ 30 chars (server) | Public name |
-| | role | text | NOT NULL, default `user` | `user`, `moderator`, `admin` |
-| | focus_type | text | CHECK in hybrid, powerlifter, cali, aesthetic, … | Chosen path |
-| | xp / rank / rank_sub_index | int / text / int | xp ≥ 0; sub-index 1–10 | Progression |
-| | weight_kg / height_cm / age | numeric / numeric / smallint | height 0–300; age 0–120; signup enforces 18+ | Body data (personal data) |
+| users | id | uuid | PK and linked to the Supabase Auth user | Player account |
+| | username | text | NOT NULL; username validation limits it to 30 characters | Public name |
+| | role | text | NOT NULL, default `user`; database check | `user`, `moderator`, `admin` |
+| | focus_type | text | Database check over the supported paths | Chosen path |
+| | xp / rank / rank_sub_index | int / text / int | XP and attributes are non-negative; sub-index 1–10 | Progression |
+| | weight_kg / height_cm / age | numeric / numeric / smallint | Database ranges are positive and below 500 kg, 300 cm and 120 years; sign-up additionally requires 18+ | Body data (personal data) |
 | | deactivated_at | timestamptz | nullable | Hidden account |
 | | relative_leaderboard_opt_in | boolean | default false | Strength-board consent |
-| workout_logs | user_id | uuid | FK users | Owner |
-| | exercise / sets / reps / weight_kg | text / int / int / numeric | sets 1–20, reps 1–300 (server) | What was done |
-| | duration_seconds | int | 0–21 600 | Timed exercise or run |
-| | distance_m | numeric | 0–200 000 | GPS distance |
+| workout_logs | user_id | uuid | FK `users`; `ON DELETE CASCADE` | Owner |
+| | exercise / sets / reps / weight_kg | text / int / int / numeric | Server validates sets 1–20, reps 1–300 and weight 0–500 kg; sets and reps are nullable for cardio | What was done |
+| | duration_seconds | int | Database range 0–21 600; cardio requests require at least 1 second | Timed exercise or run |
+| | distance_m | numeric | Database range 0–200 000 | GPS distance; route points are not stored |
 | | xp_earned / base_xp / quality_multiplier | int / int / numeric | | Reward awarded |
 | | workout_source | text | default `manual` | manual, camera, gps |
-| fitrack_logs | user_id | uuid | FK users, NOT NULL | Owner |
+| fitrack_logs | user_id | uuid | FK `users`, NOT NULL, `ON DELETE CASCADE` | Owner |
 | | food_id | uuid | FK foods, ON DELETE SET NULL | Food picked |
 | | food_name, weight_g, calories, protein, carbs, fat | text, numeric… | NOT NULL; weight 1–5000 (server) | Logged portion |
 | | meal_period | text | CHECK in Breakfast, Lunch, Dinner, Snack | |
@@ -299,31 +297,27 @@ The core tables, taken from `backend/supabase/migrations/20260926100000_baseline
 | foods | slug, name | text | NOT NULL; name 1–120 chars | Food reference |
 | | calories, protein, carbs, fat | numeric | per 100 g; 0–900 kcal, 0–100 g | Nutrition |
 | | source / source_reference / is_estimate | text / text / boolean | NOT NULL | Provenance |
-| chat_messages | user_id, message, flagged, created_at | uuid, text, bool, timestamp | FK users; ≤ 500 chars, ≤ 100 words (server) | Community chat |
+| chat_messages | user_id, message, flagged, created_at | uuid, text, bool, timestamp | FK `users`; `chat-send` enforces ≤ 500 characters and ≤ 100 words | Community chat |
 | direct_messages | sender_id, recipient_id, message | uuid, uuid, text | FKs users; sender ≠ recipient; ≤ 2000 chars | Private messages |
 | friendships | requester_id, addressee_id, status, responded_at | uuid, uuid, text, timestamptz | FKs users; requester ≠ addressee | Friend graph |
 | gymmunity_posts | user_id, tab, title, content, image_url, status | uuid, text… | content ≤ 1000, title ≤ 100; status default `approved` | Feed posts |
 | user_reports | reporter_id, reported_user_id, reason, status, context_type, context_excerpt | uuid, uuid, text… | status default `pending` | Moderation input |
-| user_sanctions | user_id, kind, privileges, reason, ends_at, issued_by, lifted_at | uuid, text, text[], text, timestamptz… | kind in ban, restrict; service role only | Bans and restrictions |
-| user_consents | user_id, consent_type, notice_version, decision, acknowledged_at | uuid, text… | NOT NULL | Consent evidence (GPS, AI, legal) |
+| user_sanctions | user_id, kind, privileges, reason, ends_at, issued_by, lifted_at | uuid, text, text[], text, timestamptz… | `kind` is `ban` or `restrict`; restrictions need at least one known privilege; service role only | Bans and restrictions |
+| user_consents | user_id, consent_type, notice_version, decision, acknowledged_at | uuid, text… | NOT NULL; FK to `users` and the published notice; immutable trigger | Consent evidence (GPS, AI, legal) |
 
 ER diagram: [`docs/architecture/diagrams.md`](../architecture/diagrams.md#er-diagram).
 
 ### 3.6 Design Constraints
 
-> **Rewrite: Renz Angelo S. Priela**
-
 1. **Write path:** all writes to player data go through Edge Functions. Direct table writes with the publishable key are refused (migration `20261016140000_close_direct_writes.sql`).
 2. **New database functions** must end with `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated`.
-3. **Client layering:** the client follows MVVM. Views may import only `viewmodels`, `ui` and `app_info`. `tools/check_layers.py` enforces this, and the screens written before the refactor are listed as debt (Part IV §4).
+3. **Client layering:** the client follows MVVM. The layer checker permits views to use viewmodels and shared UI/application modules, viewmodels to use data/services, and data to use the API client. `tools/check_layers.py` reports 0 violations while listing older direct imports as technical debt.
 4. **Camera:** video and pose data never leave the device.
 5. **GPS:** only the total distance and time are stored, never the route.
-6. **Personal data:** handled under RA 10173 and its IRR: consent, data-subject rights, and breach notification within 72 hours under NPC Circular 16-03.
+6. **Personal data:** handled under RA 10173 and its IRR: consent, data-subject rights, and the team's documented breach-response obligations.
 7. **Tooling:** Python 3.12+, Flet 0.86.5, pinned dependencies (`requirements.txt`), ruff, pytest.
 
 ### 3.7 System Attributes (ISO/IEC 25010:2023)
-
-> **Rewrite: Renz Angelo S. Priela**
 
 | ID | Characteristic | Statement | Fit criterion | Verification |
 |---|---|---|---|---|
@@ -337,24 +331,47 @@ ER diagram: [`docs/architecture/diagrams.md`](../architecture/diagrams.md#er-dia
 
 ### 3.8 Supporting Information
 
-> **Rewrite: Renz Angelo S. Priela**
-
 - **Glossary:** §1.4.
 - **Feature list:** `README.md`.
-- **Rate limits:** each Edge Function calls `rateLimit(name, max, windowSeconds)`. The full list:
+- **Rate limits:** the 67 deployed Edge Functions use `checkRateLimit(userId, action, max, windowSeconds)`. The limits below are the values in the function source; when two functions share an action, they share one bucket.
 
 | Action | Max per window |
 |---|---|
 | chat_send | 30 / 60 s |
 | create_post | 10 / 3600 s |
 | log_workout | 40 / 300 s |
-| log_meal, edit_meal | 60 / 3600 s each |
+| log_meal, edit_meal, delete_meal | 60 / 3600 s each |
 | edit_post | 30 / 600 s |
+| delete_post | 30 / 300 s |
 | post_comments | 120 / 600 s |
 | report_user, report_bug | 10 / 3600 s each |
 | update_profile | 20 / 600 s |
 | save_routine, delete_routine, save_exercise_template | 30 / 600 s each |
 | remove_friend, respond_friend_request | 60 / 600 s each |
+| send_friend_request | 30 / 3600 s |
+| send_dm | 60 / 300 s |
+| search_users | 40 / 300 s |
+| search_food | 60 / 60 s |
+| scan_food | 20 / 300 s |
+| strength_leaderboard | 60 / 60 s |
+| get_suggestions | 20 / 300 s |
+| set_account_active | 10 / 3600 s |
+| privacy | 30 / 300 s |
+| export_my_data, delete_account | 5 / 3600 s each |
+| budget_assistant | 60 / 300 s |
+| shop | 30 / 300 s |
+| collection | 40 / 300 s |
+| sanctions | 60 / 3600 s |
+| verification | 20 / 3600 s |
+| admin_foods | 120 / 600 s |
+| admin_dungeons | 40 / 300 s |
+| training_plan_read | 120 / 600 s |
+| training_plan_write | 60 / 600 s |
+| training_plan_tips | 10 / 600 s |
+| mission_attempt | 60 / 300 s; submit also uses the shared `log_workout` bucket |
+| dungeon_state | 250 / 300 s; submit also uses the shared `log_workout` bucket |
+| dungeon_action | 60 / 300 s |
+| delete_workout | 30 / 300 s; deletion also uses the shared `log_workout` bucket |
 
 ## 4 Verification
 

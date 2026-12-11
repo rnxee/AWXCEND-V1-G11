@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.2.1] - 2026-12-11
 
-Documents-only release for the CS 3110 final project. The application code is the same as in
-1.2.0, so the app still reports version 1.2.0.
+Release for the CS 3110 final project. It is mostly documents. The only code change since 1.2.0 is the
+camera preview fix below (pull request #28); the app still reports version 1.2.0.
 
 ### Added
 - CS 3110 manuscript PDF (`docs/CS3110_Batag_Capstone_Manuscript.pdf`), manuscript version 1.2.1.
@@ -22,7 +22,14 @@ Documents-only release for the CS 3110 final project. The application code is th
   basis-path analysis of `WorkoutViewModel.prepare_log`.
 - Self-review log (`docs/testing/self_review.md`), filed as GitHub issues with the `self-review` label.
 
+### Fixed
+- Camera workout: the preview is shown before counting starts and stays responsive; macOS camera
+  dependencies are listed in `pyproject.toml`; the camera view test is skipped when the desktop
+  dependencies are missing (pull request #28).
+
 ### Changed
+- Backend sections of the SRS, architecture document, ADR-002 and ADR-003, and the manuscript rewritten
+  to match the deployed code (pull request #26).
 - NFR-02 now states a measurable time limit (30 s, or 160 s for the AI coach).
 - Evidence files renamed to the course names; old `layer_check.txt` and `pytest_coverage.txt` removed.
 

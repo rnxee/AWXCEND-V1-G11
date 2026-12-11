@@ -3,6 +3,8 @@
 The counted reps pre-fill a normal manual log that the user confirms: these counters are
 not server-validated, so the save never claims camera-verified credit.
 """
+import time
+
 import flet as ft
 
 import ui
@@ -19,13 +21,17 @@ PHONE_HELP = ("Phone over Wi-Fi: install IP Webcam (Android, free). In Video pre
               "Link, DroidCam or Iriun instead? Your phone appears as Webcam 2 or 3.")
 ROTATE_OPTIONS = [("0", "Upright"), ("90", "Turn right 90°"), ("180", "Upside down"), ("270", "Turn left 90°")]
 MIN_GOOD_FPS = 18  # below this, fast reps can fall between frames
+MAX_UI_FPS = 15  # keep JPEG/UI updates from starving the live preview on slower desktops
+PREVIEW_HEIGHT = 360
 
 
 def view(app) -> ft.Control:
     """The camera workout screen (desktop only)."""
-    state = {"key": "pushup", "session": None}
+    state = {"key": "pushup", "session": None, "tracking": False, "active": True}
     img = ft.Image(src="brand/awxcend-symbol.webp", fit=ft.BoxFit.CONTAIN, gapless_playback=True,
-                   border_radius=12, expand=True)
+                   border_radius=12)
+    preview_error = ft.Container(ft.Text("", color=ui.C.text, text_align=ft.TextAlign.CENTER),
+                                 alignment=ft.Alignment.CENTER, padding=24, visible=False)
     reps = ui.num(0, 56, ui.C.camera)
     feedback = ft.Text("", size=16, color=ui.C.text, text_align=ft.TextAlign.CENTER)
     angle = ui.body("", size=12)
@@ -38,12 +44,16 @@ def view(app) -> ft.Control:
         state["key"] = key
         tip.value = EXERCISES[key].tip
         tip.update()
+        open_preview()
 
     picker = ui.chips([(k, ex.label) for k, ex in EXERCISES.items()], "pushup", pick)
 
     # Camera source: a webcam (a phone via Phone Link / DroidCam / Iriun shows up as one) or a
     # phone streaming over Wi-Fi (IP Webcam app). The choice is remembered on this computer.
-    cam = ui.dropdown("Camera", CAMERAS, "0", expand=True)
+    # Do not expand this field inside the wrapping Row. Flet otherwise gives the dropdown the
+    # remaining height of the scrollable screen, which looks like a large gray camera preview and
+    # pushes the actual camera controls below the fold.
+    cam = ui.dropdown("Camera", CAMERAS, "0", width=230)
     phone_url = ui.field("Phone address (from the IP Webcam app)", hint_text="192.168.1.5:8080",
                          expand=True, visible=False)
     cam_help = ui.body(PHONE_HELP, size=12, visible=False)
@@ -61,6 +71,8 @@ def view(app) -> ft.Control:
     def on_cam(e=None):
         phone_url.visible = cam_help.visible = cam.value == "phone"
         app.page.update()
+        if e is not None:
+            open_preview()
 
     cam.on_select = on_cam
 
@@ -72,16 +84,31 @@ def view(app) -> ft.Control:
         if choice in dict(CAMERAS):
             cam.value = choice
         phone_url.value = url or ""
+        if not state["active"]:
+            return
         on_cam()
+        open_preview()
 
     app.page.run_task(load_choice)
 
-    def on_frame(jpg: bytes, counter, countdown_left: float):
+    last_ui_frame = 0.0
+
+    def on_frame(session, jpg: bytes, counter, countdown_left: float):
+        nonlocal last_ui_frame
+        if not state["active"] or state["session"] is not session:
+            return
+        now = time.perf_counter()
+        if last_ui_frame and now - last_ui_frame < 1 / MAX_UI_FPS:
+            return
+        last_ui_frame = now
+        # Pose processing continues for every newest frame; only visual redraws are capped.
         img.src = jpg
+        preview_error.visible = False
         reps.value = str(counter.reps)
-        feedback.value = "Get ready..." if countdown_left else counter.feedback
+        feedback.value = ("Preview ready · press Start to count reps" if not state["tracking"] else
+                          "Get ready..." if countdown_left else counter.feedback)
         angle.value = f"Joint angle {counter.signal:.0f}°" if counter.signal is not None else ""
-        reader = state["session"].reader if state["session"] else None
+        reader = session.reader
         if reader and reader.fps:
             w, h = reader.size
             slow = reader.fps < MIN_GOOD_FPS
@@ -89,36 +116,69 @@ def view(app) -> ft.Control:
                 " - too slow, reps may be missed. " + ("Set IP Webcam to 640x480." if cam.value == "phone"
                                                        else "Close other apps using the camera.") if slow else "")
             stream.color = ui.C.gold if slow else ui.C.dim
-        app.page.update(img, reps, feedback, angle, stream)  # only what changed: this runs every frame
+        app.page.update(img, preview_error, reps, feedback, angle, stream)
 
-    def on_error(msg: str):
-        app.toast(msg, error=True)
+    def on_error(session, msg: str):
+        if not state["active"] or state["session"] is not session:
+            return
         halt()
+        feedback.value = msg
+        preview_error.content.value = msg
+        preview_error.visible = True
+        img.visible = False
+        stream.value = "Check macOS System Settings → Privacy & Security → Camera, then press Start to retry."
+        stream.color = ui.C.gold
+        app.page.update()
 
     def halt():
         if state["session"]:
             state["session"].stop()
             state["session"] = None
+        state["tracking"] = False
         start.visible, stop.visible = True, False
         picker.disabled = cam.disabled = phone_url.disabled = False
         app.page.update()
 
-    def begin(e):
+    def open_preview(tracking=False):
+        nonlocal last_ui_frame
+        if not state["active"]:
+            return
+        if state["session"]:
+            state["session"].stop(wait=True)
+            state["session"] = None
         try:
             source = parse_source(phone_url.value) if cam.value == "phone" else int(cam.value)
         except ValueError as ex:
-            app.toast(str(ex), error=True)
+            feedback.value = str(ex)
+            app.page.update()
             return
-        app.page.run_task(app.prefs.set, "camera.choice", cam.value)
-        app.page.run_task(app.prefs.set, "camera.url", phone_url.value.strip())
-        session = CameraSession(state["key"], on_frame, on_error, source=source, rotate=int(rotate.value))
-        state["session"] = session
-        app.cleanups.append(halt)
-        start.visible, stop.visible = False, True
-        picker.disabled = cam.disabled = phone_url.disabled = True
-        reps.value, feedback.value = "0", "Connecting to your phone..." if cam.value == "phone" else "Starting camera..."
+        session = CameraSession(state["key"], lambda jpg, counter, left: on_frame(session, jpg, counter, left),
+                                lambda msg: on_error(session, msg), source=source,
+                                rotate=int(rotate.value), preview_only=not tracking)
+        state["session"], state["tracking"] = session, tracking
+        last_ui_frame = 0.0
+        feedback.value = "Opening camera..."
+        stream.value = ""
+        img.src = "brand/awxcend-symbol.webp"
+        img.visible = True
+        preview_error.visible = False
         app.page.update()
         session.start()
+
+    def begin(e):
+        app.page.run_task(app.prefs.set, "camera.choice", cam.value)
+        app.page.run_task(app.prefs.set, "camera.url", phone_url.value.strip())
+        if state["session"] is None:
+            open_preview(tracking=True)
+            if state["session"] is None:
+                return
+        else:
+            state["tracking"] = True
+            state["session"].begin_tracking()
+        start.visible, stop.visible = False, True
+        picker.disabled = cam.disabled = phone_url.disabled = True
+        reps.value, feedback.value = "0", "Get ready..."
+        app.page.update()
 
     def finish(e):
         session = state["session"]
@@ -150,8 +210,15 @@ def view(app) -> ft.Control:
 
     start.on_click, stop.on_click = begin, finish
 
-    stage = ft.Container(img, bgcolor=ui.C.panel, border_radius=12, border=ft.Border.all(1, ui.fade(ui.C.camera, 0x55)),
-                         height=420, alignment=ft.Alignment.CENTER)
+    def close_screen():
+        state["active"] = False
+        halt()
+
+    app.cleanups.append(close_screen)
+
+    stage = ft.Container(ft.Stack([img, preview_error], fit=ft.StackFit.EXPAND), bgcolor=ui.C.panel, border_radius=12,
+                         border=ft.Border.all(1, ui.fade(ui.C.camera, 0x55)),
+                         height=PREVIEW_HEIGHT, alignment=ft.Alignment.CENTER)
     hud = ui.card(ft.Column([ui.label("Reps", ui.C.camera), reps, feedback, angle, stream],
                             horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6), padding=14)
     return ui.screen(

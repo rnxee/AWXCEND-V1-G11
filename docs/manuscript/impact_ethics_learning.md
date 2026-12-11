@@ -78,6 +78,6 @@ Community features can be abused. The moderation design has four parts:
 | Member | Reflection |
 |---|---|
 | Gelorenz D. Sta. Ana | **[TEAM INPUT]** |
-| Renz Angelo S. Priela | **[TEAM INPUT]** |
+| Renz Angelo S. Priela | I worked on the backend and architecture boundary, especially the workout repository and ViewModel, Supabase schema and policies, offline-sync idempotency, and the Edge-Function-only write path. The hardest part was checking that the manuscript described the deployed code rather than an earlier design: rate limits, foreign keys, sanctions, and the `client_request_id` contract had to be traced back to migrations and function handlers. I would start the documentation and review checklist earlier, because stale diagrams and duplicated limits are easy to miss near a deadline. The layer check helped expose older screens that still bypass ViewModels. I used AI to locate inconsistencies and draft wording, but verified every technical claim against the repository and corrected its outdated function count and workflow details. |
 | Jay Marion B. Ubante | **[TEAM INPUT]** |
 | Ydonna Pearl B. Quiaño | **[TEAM INPUT]** |

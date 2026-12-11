@@ -142,7 +142,7 @@ The run below is from 2026-12-03, on branch `docs/cs3110-manuscript`, on Windows
 | Check | Command | Result |
 |---|---|---|
 | Lint | `ruff check .` | All checks passed |
-| Unit and integration tests | `py -m pytest -q --cov` | **207 passed**, 0 failed (155 test functions, some parametrised) |
+| Unit and integration tests | `py -m pytest -q --cov` | **210 passed**, 0 failed (158 test functions, some parametrised) |
 | Server rule tests | `node --test backend/supabase/functions/_shared/*.test.ts` | **9 passed**, 0 failed |
 | Layer check | `py tools/check_layers.py` | 0 violations, 16 legacy imports recorded |
 | Traceability | `py tools/trace_check.py` | 40 requirements → 70 test cases; all trace |
@@ -176,7 +176,7 @@ These defects were found during development and testing. They come from the comm
 |---|---|
 | Requirements | 40 (27 functional, 13 non-functional) |
 | Test cases | 70: 64 automated, 6 manual |
-| Automated pass rate | 100 % (207 + 9 tests) |
+| Automated pass rate | 100 % (210 + 9 tests) |
 | Manual system tests run | **[TEAM INPUT]** / 6 |
 | UAT | **[TEAM INPUT]** |
 | Defects | 10 found, 8 closed, 1 accepted, 1 open (Low); 0 open Critical/High |
@@ -208,7 +208,7 @@ All requirements trace to tests.
 > **Rewrite: Jay Marion B. Ubante and Ydonna Pearl B. Quiaño**
 
 - All 40 requirements trace to at least one test case, and the check runs in CI.
-- 207 client tests and 9 server rule tests pass.
+- 210 client tests and 9 server rule tests pass.
 - The layers that were refactored to MVVM are covered at 90 % or above.
 - Ten real defects are logged; none of the open ones is Critical or High.
 - Two pieces are still needed before the testing part is complete: the six manual system tests and the UAT with three real users. Both need the team.
