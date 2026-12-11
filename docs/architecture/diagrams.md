@@ -265,6 +265,7 @@ stateDiagram-v2
 
 ```mermaid
 erDiagram
+  direction LR
   USERS ||--o{ WORKOUT_LOGS : logs
   USERS ||--o{ FITRACK_LOGS : logs
   FOODS |o--o{ FITRACK_LOGS : "picked in"

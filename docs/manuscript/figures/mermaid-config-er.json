@@ -1,0 +1,1 @@
+{"themeVariables": {"fontFamily": "Arial"}, "flowchart": {"nodeSpacing": 30, "rankSpacing": 30, "padding": 8}, "class": {}, "sequence": {"wrap": true, "width": 130, "actorMargin": 30, "messageMargin": 25, "boxMargin": 5, "noteMargin": 5}, "er": {"layoutDirection": "TB", "entityPadding": 10}, "state": {"nodeSpacing": 30, "rankSpacing": 30}}
