@@ -14,6 +14,33 @@ AWXCEND is a gamified fitness tracker for gym-goers and beginners who want a rea
 
 The screenshots use a synthetic demo account (`demo_athlete`) and made-up workouts and meals. How the app was rebuilt, the problems we hit and what we learned are in [docs/REBUILD_JOURNAL.md](docs/REBUILD_JOURNAL.md).
 
+## CS 3110 final project
+
+- **Manuscript:** [docs/CS3110_Batag_Capstone_Manuscript.pdf](docs/CS3110_Batag_Capstone_Manuscript.pdf) (Word source: [docs/manuscript/AWXCEND_CS3110_Manuscript.docx](docs/manuscript/AWXCEND_CS3110_Manuscript.docx)). Release tag: `v1.2.1`.
+- **Video:** https://youtu.be/P5lOGitIJ80 (19:03)
+
+| Segment | Presenter | Time |
+|---|---|---|
+| Introduction | Gelorenz | [0:00](https://youtu.be/P5lOGitIJ80?t=0) to 1:17 |
+| Requirements | Gelorenz | [1:17](https://youtu.be/P5lOGitIJ80?t=77) to 5:06 |
+| Architecture and design | Renz | [5:06](https://youtu.be/P5lOGitIJ80?t=306) to 7:54 |
+| Live demonstration | Jay | [7:54](https://youtu.be/P5lOGitIJ80?t=474) to 13:22 |
+| Verification and testing | Ydonna | [13:22](https://youtu.be/P5lOGitIJ80?t=802) to 16:13 |
+| Project management | Gelorenz | [16:13](https://youtu.be/P5lOGitIJ80?t=973) to 18:10 |
+| Closing | Gelorenz, then Renz | [18:10](https://youtu.be/P5lOGitIJ80?t=1090) to 19:03 |
+
+- **Evidence:** the files in [docs/evidence/](docs/evidence/) are made with these commands, run from the project root:
+
+```powershell
+python -m coverage run --branch -m pytest -q > docs/evidence/pytest.txt
+python -m coverage report -m --include="src/viewmodels/*,src/services/*" > docs/evidence/coverage.txt
+python tools/check_layers.py src > docs/evidence/check_layers.txt
+python tools/trace_check.py docs/testing/requirements.csv docs/testing/test_cases.csv > docs/evidence/trace_check.txt
+```
+
+- **Self-review:** [GitHub issues labelled `self-review`](https://github.com/rnxee/AWXCEND-V1-G11/issues?q=label%3Aself-review) (SR-01 to SR-14, all closed); the log is in [docs/testing/self_review.md](docs/testing/self_review.md).
+- **Planning:** [docs/planning/](docs/planning/) (function points, risks, estimate) and [docs/release/release_plan.md](docs/release/release_plan.md).
+
 ## Features
 
 **Integration option: API Option.** Food search calls our `search-food` REST endpoint asynchronously with `httpx.AsyncClient` (`src/services/food_api.py`). The endpoint looks foods up in our own table and in USDA FoodData Central. Results are cached in SQLite so the last search still works offline, with its age shown, and timeouts and lost connections become readable messages.
