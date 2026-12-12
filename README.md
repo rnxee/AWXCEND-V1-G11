@@ -19,15 +19,16 @@ The screenshots use a synthetic demo account (`demo_athlete`) and made-up workou
 - **Manuscript:** [docs/CS3110_Batag_Capstone_Manuscript.pdf](docs/CS3110_Batag_Capstone_Manuscript.pdf) (Word source: [docs/manuscript/AWXCEND_CS3110_Manuscript.docx](docs/manuscript/AWXCEND_CS3110_Manuscript.docx)). Release tag: `v1.2.1`.
 - **Video:** https://youtu.be/KzKE9mkSGJ8 (15 minutes)
 
-| Segment | Presenter |
-|---|---|
-| Introduction | Gelorenz |
-| Requirements | Gelorenz |
-| Architecture and design | Renz |
-| Live demonstration | Jay |
-| Verification and testing | Ydonna |
-| Project management | Gelorenz |
-| Closing | Gelorenz, then Renz |
+| Segment | Presenter | Time |
+|---|---|---|
+| Introduction | Gelorenz | [0:00](https://youtu.be/KzKE9mkSGJ8?t=0) to 1:00 |
+| Requirements | Gelorenz | [1:00](https://youtu.be/KzKE9mkSGJ8?t=60) to 4:00 |
+| Architecture and design | Renz | [4:00](https://youtu.be/KzKE9mkSGJ8?t=240) to 6:13 |
+| Live demonstration | Jay | [6:13](https://youtu.be/KzKE9mkSGJ8?t=373) to 10:31 |
+| Verification and testing | Ydonna | [10:31](https://youtu.be/KzKE9mkSGJ8?t=631) to 12:46 |
+| Project management | Gelorenz | [12:46](https://youtu.be/KzKE9mkSGJ8?t=766) to 13:56 |
+| Closing (first part) | Gelorenz | [13:56](https://youtu.be/KzKE9mkSGJ8?t=836) to 14:33 |
+| Closing (last part) | Renz | [14:33](https://youtu.be/KzKE9mkSGJ8?t=873) to 15:00 |
 
 - **Evidence:** the files in [docs/evidence/](docs/evidence/) are made with these commands, run from the project root:
 
