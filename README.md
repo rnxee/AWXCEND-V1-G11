@@ -1,8 +1,8 @@
 # AWXCEND (Python + Flet)
 
-**CCCS 106 demo and code walkthrough video:** https://youtu.be/qgLp5PsQ29E
+**CCCS 106 demo and code walkthrough video:** https://youtu.be/JBmshlQWnBs
 
-**CS 3110 SE1 capstone video:** https://youtu.be/P5lOGitIJ80
+**CS 3110 SE1 capstone video:** https://youtu.be/KzKE9mkSGJ8
 
 AWXCEND is a gamified fitness tracker for gym-goers and beginners who want a reason to keep training. Players log workouts and meals, earn XP and gold, climb ranks, and train with friends in a moderated community. It runs as a Windows desktop app and an Android app, both built from one Python + [Flet](https://flet.dev) code base, with a Supabase cloud backend. This is the CCCS 106 / CS 3110 final project of Team Batag.
 
@@ -17,17 +17,17 @@ The screenshots use a synthetic demo account (`demo_athlete`) and made-up workou
 ## CS 3110 final project
 
 - **Manuscript:** [docs/CS3110_Batag_Capstone_Manuscript.pdf](docs/CS3110_Batag_Capstone_Manuscript.pdf) (Word source: [docs/manuscript/AWXCEND_CS3110_Manuscript.docx](docs/manuscript/AWXCEND_CS3110_Manuscript.docx)). Release tag: `v1.2.1`.
-- **Video:** https://youtu.be/P5lOGitIJ80 (19:03)
+- **Video:** https://youtu.be/KzKE9mkSGJ8 (15 minutes)
 
-| Segment | Presenter | Time |
-|---|---|---|
-| Introduction | Gelorenz | [0:00](https://youtu.be/P5lOGitIJ80?t=0) to 1:17 |
-| Requirements | Gelorenz | [1:17](https://youtu.be/P5lOGitIJ80?t=77) to 5:06 |
-| Architecture and design | Renz | [5:06](https://youtu.be/P5lOGitIJ80?t=306) to 7:54 |
-| Live demonstration | Jay | [7:54](https://youtu.be/P5lOGitIJ80?t=474) to 13:22 |
-| Verification and testing | Ydonna | [13:22](https://youtu.be/P5lOGitIJ80?t=802) to 16:13 |
-| Project management | Gelorenz | [16:13](https://youtu.be/P5lOGitIJ80?t=973) to 18:10 |
-| Closing | Gelorenz, then Renz | [18:10](https://youtu.be/P5lOGitIJ80?t=1090) to 19:03 |
+| Segment | Presenter |
+|---|---|
+| Introduction | Gelorenz |
+| Requirements | Gelorenz |
+| Architecture and design | Renz |
+| Live demonstration | Jay |
+| Verification and testing | Ydonna |
+| Project management | Gelorenz |
+| Closing | Gelorenz, then Renz |
 
 - **Evidence:** the files in [docs/evidence/](docs/evidence/) are made with these commands, run from the project root:
 
